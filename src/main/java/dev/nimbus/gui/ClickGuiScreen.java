@@ -388,7 +388,7 @@ public class ClickGuiScreen extends Screen {
         // module header
         Draw.bold(g, Draw.clip(m.displayName(),pw-(m.toggleable?41:4)), px, py, Draw.TEXT, 1f);
         boolean locked=m.localOnly&&!dev.nimbus.module.WorldScope.local(net.minecraft.client.Minecraft.getInstance());
-        Draw.text(g, Draw.clip(locked?"Local world host only":m.description, pw - 50), px, py + 13, locked?0xF2B776:Draw.SUB, 1f);
+        Draw.text(g, Draw.clip(locked?"Host-only (singleplayer/LAN)":m.description, pw - 50), px, py + 13, locked?0xF2B776:Draw.SUB, 1f);
         if (m.toggleable) {
             drawSwitch(g, m, 9, px + pw - 30, py + 3, m.isEnabled());
             region(px + pw - 34, py - 2, 34, 22, false, (cx, cy, b) -> m.toggle(), null);

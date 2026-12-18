@@ -62,7 +62,7 @@ public abstract class Module {
         if (value && localOnly && !WorldScope.local(Minecraft.getInstance())) {
             var player = Minecraft.getInstance().player;
             if (player != null) player.displayClientMessage(
-                net.minecraft.network.chat.Component.literal(displayName()+": host a local world to use this"),true);
+                net.minecraft.network.chat.Component.literal(displayName()+": this module only works in a world you host"),true);
             return;
         }
         enabled = value;
@@ -87,4 +87,3 @@ public abstract class Module {
     public void onTick(Minecraft mc) {
     }
 }
-

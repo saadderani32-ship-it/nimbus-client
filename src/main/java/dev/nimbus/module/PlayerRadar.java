@@ -10,8 +10,8 @@ public final class PlayerRadar extends Module {
     private final NumberSetting range,size;
     private final ColorSetting color;
     public PlayerRadar(){
-        super("Player Radar","North-up map of loaded players in worlds you host.",Category.PLAYER);
-        requireLocalWorld();
+        super("Player Radar","North-up map of nearby loaded players.",Category.PLAYER);
+        persistEnabled = false;
         range=add(new NumberSetting("Range",64,16,128,8," blocks"));
         size=add(new NumberSetting("Radar Size",96,64,132,4," px"));
         color=add(new ColorSetting("Marker Color",0x70DFC9));

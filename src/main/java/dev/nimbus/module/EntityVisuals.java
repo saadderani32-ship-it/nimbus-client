@@ -16,7 +16,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4fc;
 
-/** Inspection overlays for loaded entities in locally hosted worlds. */
+/** Inspection overlays for loaded entities. */
 public final class EntityVisuals extends Module {
     public enum Kind { MOBS, ITEMS, TRACERS, NAMES, DISTANCE }
     public final Kind kind;
@@ -32,7 +32,7 @@ public final class EntityVisuals extends Module {
             case DISTANCE -> "Show distances to selected loaded entities.";
         },kind==Kind.DISTANCE?Category.PLAYER:Category.RENDER);
         this.kind=kind;
-        requireLocalWorld();
+        persistEnabled = false;
         group("Display");
         color=add(new ColorSetting("Color",kind==Kind.ITEMS?0xF6CF83:0x93DAF5));
         range=add(new NumberSetting("Range",48,8,128,4," blocks"));

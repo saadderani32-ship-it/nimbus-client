@@ -69,7 +69,7 @@ public final class StashFinder extends Module {
     public StashFinder() {
         super("Stash Finder", "Scans loaded deepslate chunks for buried chests and reports their coordinates.", Category.BASE);
         INSTANCE = this;
-        requireLocalWorld();
+        persistEnabled = false;
 
         group("Detection");
         maxChests = add(new NumberSetting("Chests To Find", 10, 1, 100, 1, " chests"));

@@ -11,6 +11,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.nimbus.setting.ColorSetting;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.level.storage.LevelResource;
@@ -24,12 +25,23 @@ public final class Waypoints extends Module {
     private String message="Mark your own locations from this menu.";
     public Waypoints(){
         super("Base Waypoints","Save and navigate to your own marked locations.",Category.BASE);
-        requireLocalWorld();
         color=add(new ColorSetting("Marker Color",0xF0C77C));
     }
     private boolean loadWorld(Minecraft mc){
-        if(!WorldScope.local(mc))return false;
-        Path next=mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT).resolve("nimbus-waypoints.json");
+        if(mc.level==null||mc.player==null)return false;
+        Path next;
+        var server=mc.getSingleplayerServer();
+        if(server!=null){
+            next=server.getWorldPath(LevelResource.ROOT).resolve("nimbus-waypoints.json");
+        } else {
+            var entry=mc.getCurrentServer();
+            String raw=entry!=null ? entry.ip : "multiplayer";
+            String safe=raw.replaceAll("[^a-zA-Z0-9._-]","_");
+            if(safe.isEmpty())safe="multiplayer";
+            if(safe.length()>64)safe=safe.substring(0,64);
+            next=FabricLoader.getInstance().getConfigDir()
+                .resolve("nimbus-waypoints").resolve(safe+"-"+Integer.toHexString(raw.hashCode())+".json");
+        }
         if(next.equals(file))return true;
         file=next;points.clear();
         if(!Files.exists(file))return true;
@@ -50,14 +62,15 @@ public final class Waypoints extends Module {
             o.addProperty("y",p.y);o.addProperty("z",p.z);all.add(o);
         }
         try{
-            Path tmp=file.resolveSibling("nimbus-waypoints.json.tmp");
+            Files.createDirectories(file.getParent());
+            Path tmp=file.resolveSibling(file.getFileName()+".tmp");
             Files.writeString(tmp,gson.toJson(all));
             Files.move(tmp,file,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }catch(Exception ex){message="Could not save waypoints.";}
     }
     public void mark(){
         Minecraft mc=Minecraft.getInstance();
-        if(!loadWorld(mc)){message="Host a local world to mark a location.";return;}
+        if(!loadWorld(mc)){message="Join a world to mark a location.";return;}
         var p=mc.player.blockPosition();
         Point point=new Point(dimension(mc),p.getX(),p.getY(),p.getZ());
         if(points.contains(point)){message="Already marked.";return;}
@@ -74,7 +87,7 @@ public final class Waypoints extends Module {
     }
     public void removeNearest(){
         Minecraft mc=Minecraft.getInstance();
-        if(!loadWorld(mc)){message="Host a local world to edit markers.";return;}
+        if(!loadWorld(mc)){message="Join a world to edit markers.";return;}
         var nearby=nearest(mc);
         if(nearby.isEmpty()){message="No markers in this dimension.";return;}
         points.remove(nearby.getFirst());message="Nearest marker removed.";save();

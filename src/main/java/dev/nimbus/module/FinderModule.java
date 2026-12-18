@@ -152,7 +152,7 @@ public abstract class FinderModule extends Module {
 
     protected FinderModule(String name, String description, TargetType... types) {
         super(name, description, Category.BASE);
-        requireLocalWorld();
+        persistEnabled = false; // session-only, do not auto-enable on join
 
         group("Targets");
         for (TargetType t : types) {

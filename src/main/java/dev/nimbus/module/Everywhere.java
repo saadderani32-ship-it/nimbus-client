@@ -25,7 +25,7 @@ public final class Everywhere extends Module {
     private boolean applied;
 
     public Everywhere() {
-        super("Everywhere", "Spectator camera for the local player; restores your original game mode when off.", Category.CAMERA);
+        super("Everywhere", "Spectator camera for the local player in worlds you host (singleplayer/LAN). Restores your original game mode when off.", Category.CAMERA);
         INSTANCE = this;
         requireLocalWorld();
 
