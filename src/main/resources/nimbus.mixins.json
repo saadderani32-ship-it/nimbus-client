@@ -11,7 +11,8 @@
     "FreecamTerrainMixin",
     "NoFogMixin",
     "CreativeBreakMixin",
-    "FreecamLookMixin"
+    "FreecamLookMixin",
+    "LoadingOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1
