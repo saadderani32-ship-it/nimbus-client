@@ -5,6 +5,9 @@ import java.util.Arrays;
 /** Pure, testable calculations used by the loaded-chunk detector. */
 public final class ChunkHeuristics {
     private ChunkHeuristics() {}
+    public static double rangeSquared(double dx,double dy,double dz,boolean fullHeight){
+        return dx*dx+dz*dz+(fullHeight?0:dy*dy);
+    }
     public static final class KelpColumns {
         private final int[] run=new int[256], max=new int[256], tops=new int[256];
         public void gap(){Arrays.fill(run,0);}
@@ -17,6 +20,24 @@ public final class ChunkHeuristics {
         }
         public int height(int x,int z){return max[z*16+x];}
         public int topY(int x,int z){return tops[z*16+x];}
+    }
+    /** Tracks covered air runs while scanning each chunk from the sky down. */
+    public static final class CavityColumns {
+        private final int[] run=new int[256];
+        public CavityColumns(){Arrays.fill(run,-1);}
+        public void skipAir(int height){
+            for(int c=0;c<run.length;c++)if(run[c]>=0)run[c]+=height;
+        }
+        public int sample(int x,int z,boolean air,boolean dryCover){
+            int c=z*16+x;
+            if(air){
+                if(run[c]>=0)run[c]++;
+                return -1;
+            }
+            int previous=run[c];
+            run[c]=dryCover?0:-1;
+            return previous;
+        }
     }
     /** Largest square of simultaneously flat supported floor and adequate overhead air. */
     public static int largestSquare(boolean[] cells,int width,int height){

@@ -1,6 +1,7 @@
 package dev.nimbus.module;
 
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -40,8 +41,16 @@ public enum TargetType {
         this.defaultOn = defaultOn;
     }
 
-    /** Block-state fallback for devices that need not have a block entity. */
+    /** Block-state recognition independent of whether the server sent a block entity. */
     public static TargetType ofScanBlock(BlockState state) {
+        if (state.is(Blocks.TRAPPED_CHEST)) return TRAPPED_CHEST;
+        if (state.is(Blocks.CHEST)) return CHEST;
+        if (state.is(Blocks.ENDER_CHEST)) return ENDER_CHEST;
+        if (state.is(Blocks.BARREL)) return BARREL;
+        if (state.getBlock() instanceof ShulkerBoxBlock) return SHULKER;
+        if (state.is(Blocks.HOPPER)) return HOPPER;
+        if (state.is(Blocks.SPAWNER)) return SPAWNER;
+        if (state.is(Blocks.TRIAL_SPAWNER)) return TRIAL_SPAWNER;
         if (state.is(Blocks.DROPPER)) return DROPPER;
         if (state.is(Blocks.DISPENSER)) return DISPENSER;
         if (state.is(Blocks.LEVER)) return LEVER;
@@ -51,7 +60,18 @@ public enum TargetType {
     }
 
     public boolean usesBlockScan() {
-        return this==DROPPER || this==DISPENSER || this==LEVER || this==PISTON || this==STICKY_PISTON;
+        return true;
+    }
+
+    public boolean isStorage(){
+        return switch(this){
+            case CHEST,TRAPPED_CHEST,ENDER_CHEST,BARREL,SHULKER,DROPPER,DISPENSER,HOPPER -> true;
+            default -> false;
+        };
+    }
+    public static boolean isStorageBlock(BlockState state){
+        TargetType t=ofScanBlock(state);
+        return t!=null&&t.isStorage();
     }
 
     /** Subclasses are checked before their parents (trapped chest before chest, dropper before dispenser). */

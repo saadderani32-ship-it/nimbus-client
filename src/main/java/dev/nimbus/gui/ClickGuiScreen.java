@@ -10,6 +10,8 @@ import java.util.Map;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.nimbus.Config;
+import dev.nimbus.Keybinds;
+import net.minecraft.client.KeyMapping;
 import dev.nimbus.module.Category;
 import dev.nimbus.module.InterfaceModule;
 import dev.nimbus.module.Module;
@@ -66,6 +68,8 @@ public class ClickGuiScreen extends Screen {
     private final List<Region> regions = new ArrayList<>();
     private Region activeDrag;
     private Module selected;
+    private KeyMapping capturingKey;
+    private String keyHint = "";
     private ColorSetting openColor;
     private ModeSetting openMode;
 
@@ -74,6 +78,9 @@ public class ClickGuiScreen extends Screen {
     private float maxScroll;
     private int viewTop;
     private int viewBottom;
+    private int sidebarTop, sidebarBottom;
+    private int sidebarLeft, sidebarRight;
+    private int sidebarScroll, sidebarMaxScroll;
 
     private long lastNanos = System.nanoTime();
     private float dt;
@@ -93,6 +100,7 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public void removed() {
+        capturingKey = null;
         Config.save();
     }
 
@@ -165,7 +173,7 @@ public class ClickGuiScreen extends Screen {
         int wh = Math.min(380, height - 20);
         int wx = (width - ww) / 2;
         int wy = (height - wh) / 2 + (int) ((1f - open) * 8);
-        int sideW = Math.min(150, Math.max(104, ww / 3));
+        int sideW = Math.min(178, Math.max(110, ww / 3));
         int gap = 7;
 
         // Floating, translucent single-surface panel with a subtle light edge.
@@ -179,7 +187,7 @@ public class ClickGuiScreen extends Screen {
         Draw.text(g,"CLIENT",wx+15,wy+26,Draw.SUB,.86f);
         Draw.rect(g,wx+13,wy+39,sideW-26,1,0xC0D4F5,.14f);
         drawSidebar(g,wx,wy+46,sideW,wh-62,radius);
-        Draw.text(g,"v1.2.0",wx+15,wy+wh-15,Draw.SUB,.85f);
+        Draw.text(g,"v1.4.0",wx+15,wy+wh-15,Draw.SUB,.85f);
 
         int px=wx+sideW+gap+13;
         int pw=ww-sideW-gap-26;
@@ -187,23 +195,39 @@ public class ClickGuiScreen extends Screen {
         Draw.fade = 1;
     }
 
+    private void sidebarRegion(int x,int y,int w,int h,Click click) {
+        int top=Math.max(y,sidebarTop), bottom=Math.min(y+h,sidebarBottom);
+        if(bottom>top)region(x,top,w,bottom-top,false,click,null);
+    }
+
     private void drawSidebar(GuiGraphics g, int x, int y, int w, int h, int radius) {
-        int rowHeight = Math.max(11, Math.min(24, (h - 40) / ModuleManager.all().size()));
-        int cy = y + 1;
+        sidebarTop = y;
+        sidebarBottom = y + Math.max(0,h);
+        sidebarLeft = x;
+        sidebarRight = x + w;
+        int rowHeight = Math.max(13, Math.min(24, (h - 40) / ModuleManager.all().size() - 1));
+        // Two category captions, three gaps, nine module rows.
+        int contentHeight=1+24+15+ModuleManager.all().size()*(rowHeight+1);
+        sidebarMaxScroll=Math.max(0,contentHeight-h);
+        sidebarScroll=Math.max(0,Math.min(sidebarMaxScroll,sidebarScroll));
+        g.enableScissor(x+5,sidebarTop,x+w-5,sidebarBottom);
+        int cy = y + 1 - sidebarScroll;
         for (Category category : Category.values()) {
             List<Module> modules = ModuleManager.in(category);
             if (modules.isEmpty()) {
                 continue;
             }
-            Draw.text(g, category.label.toUpperCase(), x + 12, cy, Draw.SUB, 0.9f);
-            cy += 12;
+            if (category != Category.SETTINGS) {
+                Draw.text(g, category.label.toUpperCase(), x + 12, cy, Draw.SUB, 0.9f);
+                cy += 12;
+            }
 
             for (Module m : modules) {
                 int rx = x + 10;
                 int rw = w - 20;
                 int rh = rowHeight;
                 boolean sel = m == selected;
-                boolean hov = hover(rx, cy, rw, rh);
+                boolean hov = hover(rx, cy, rw, rh) && mouseY>=sidebarTop && mouseY<sidebarBottom;
                 float selA = anim(m, 1, sel ? 1f : 0f);
                 float hovA = anim(m, 2, hov ? 1f : 0f);
 
@@ -214,38 +238,109 @@ public class ClickGuiScreen extends Screen {
                 if (selA > 0.01f) {
                     Draw.round(g, rx, cy + 2, 2, rh-4, 1, accent(), selA);
                 }
-                Draw.text(g, Draw.clip(m.name,rw-21), rx+7, cy+(rh-8)/2, sel ? Draw.TEXT : 0xB6C2D5, 1f);
+                String name = m instanceof InterfaceModule ? "Settings" : m.name;
+                KeyMapping binding = Keybinds.forModule(m);
+                int buttonWidth = 28;
+                int bx = rx + rw - buttonWidth - 18;
+                int dotX = rx + rw - 13;
+                int nameWidth = m.toggleable ? bx - rx - 10 : rw - 14;
+                Draw.text(g, Draw.clip(name,nameWidth), rx+7, cy+(rh-8)/2,
+                        sel ? Draw.TEXT : 0xB6C2D5, 1f);
 
                 if (m.toggleable) {
                     float on = anim(m, 3, m.isEnabled() ? 1f : 0f);
-                    int dx = rx + rw - 14;
-                    Draw.round(g, dx+4, cy+(rh-5)/2, 5, 5, 2, Draw.lerp(Draw.OFF, 0xFFFFFF, on), 1f);
+                    Draw.round(g, dotX+4, cy+(rh-5)/2, 5, 5, 2,
+                            Draw.lerp(Draw.OFF, 0xFFFFFF, on), 1f);
+                    String label = capturingKey == binding ? "..." : Keybinds.label(binding);
+                    int bh = Math.max(10, Math.min(16, rh - 2));
+                    int by = cy + (rh - bh) / 2;
+                    Draw.round(g, bx, by, buttonWidth, bh, 3,
+                            capturingKey == binding ? accent() : Draw.OFF, .95f);
+                    String shortLabel = Draw.clip(label, buttonWidth - 4);
+                    Draw.text(g, shortLabel, bx + (buttonWidth - Draw.width(shortLabel))/2,
+                            by + (bh - 8)/2, capturingKey == binding ? Draw.BG : Draw.TEXT, 1f);
+                    // The dot toggles; the independent key button never toggles the module.
+                    sidebarRegion(dotX, cy, rx + rw - dotX, rh,
+                            (cx, yy, btn) -> { if (btn == 0 || btn == 1) m.toggle(); });
+                    sidebarRegion(bx, cy, buttonWidth, rh, (cx, yy, btn) -> {
+                        if (btn == 0) {
+                            select(m);
+                            beginCapture(binding);
+                        } else if (btn == 1) {
+                            select(m);
+                            keyHint = Keybinds.assign(binding, InputConstants.UNKNOWN);
+                            if (keyHint == null) keyHint = "Keybind cleared";
+                            capturingKey = null;
+                        }
+                    });
                 }
 
-                final Module target = m;
-                final int zoneX = rx + rw - 26;
-                region(rx, cy, rw, rh, false, (cx, cyy, btn) -> {
-                    if (target.toggleable && (cx >= zoneX || btn == 1)) {
-                        target.toggle();
-                    } else {
-                        selected = target;
-                        scroll = 0;
-                        scrollTarget = 0;
-                        openColor = null; openMode = null;
-                        if (target instanceof SkinChanger skin) skin.ensureLibrary();
-                    }
-                }, null);
+                // Label click selects, label right-click toggles.
+                sidebarRegion(rx, cy, m.toggleable ? bx-rx : rw, rh, (cx, cyy, btn) -> {
+                    if (m.toggleable && btn == 1) m.toggle();
+                    else select(m);
+                });
                 cy += rh + 1;
             }
             cy += 5;
         }
+        g.disableScissor();
+        if(sidebarMaxScroll>0 && h>0){
+            int thumb=Math.max(8,h*h/contentHeight);
+            Draw.round(g,x+w-5,y+(h-thumb)*sidebarScroll/sidebarMaxScroll,2,thumb,1,accent(),.8f);
+        }
+    }
+
+    private void select(Module target) {
+        if (selected != target) {
+            selected = target;
+            scroll = 0;
+            scrollTarget = 0;
+            openColor = null;
+            openMode = null;
+            if (target instanceof SkinChanger skin) skin.ensureLibrary();
+        }
+        capturingKey = null;
+        keyHint = "";
+    }
+
+    private void beginCapture(KeyMapping binding) {
+        capturingKey = binding;
+        keyHint = "";
+        scroll = scrollTarget = 0;
+    }
+
+    private int drawBinding(GuiGraphics g, int x, int y, int w, KeyMapping binding, boolean menuKey) {
+        String title = menuKey ? "Menu Hotkey" : "Module Hotkey";
+        String key = capturingKey == binding ? "Press a key" : Keybinds.label(binding);
+        int bw = Math.min(w/2, Math.max(54, Draw.width(key) + 14));
+        int bx = x + w - bw - 6;
+        Draw.text(g, Draw.clip(title, w-bw-22), x+8, y+8, Draw.TEXT, 1);
+        Draw.round(g, bx, y+3, bw, 18, 4,
+                capturingKey == binding ? accent() : Draw.OFF, .95f);
+        String txt = Draw.clip(key, bw-8);
+        Draw.text(g, txt, bx+(bw-Draw.width(txt))/2, y+8,
+                capturingKey == binding ? Draw.BG : Draw.TEXT, 1);
+        region(x,y,w,24,true,(a,b,btn) -> {
+            if (btn == 0) beginCapture(binding);
+            else if (btn == 1) {
+                String error = Keybinds.assign(binding, menuKey ? binding.getDefaultKey() : InputConstants.UNKNOWN);
+                capturingKey = null;
+                keyHint = error == null ? (menuKey ? "Default restored" : "Keybind cleared") : error;
+            }
+        },null);
+        String hint = !keyHint.isEmpty() ? keyHint : capturingKey == binding
+                ? (menuKey ? "Esc cancels; choose a keyboard key" : "Esc cancels; Backspace clears")
+                : (menuKey ? "Right-click to reset" : "Right-click to clear");
+        Draw.text(g, Draw.clip(hint,w-16), x+8,y+27,Draw.SUB,1);
+        return 42;
     }
 
     private void drawPane(GuiGraphics g, int px, int py, int pw, int bottom) {
         Module m = selected;
 
         // module header
-        Draw.bold(g, Draw.clip(m.name,pw-(m.toggleable?41:4)), px, py, Draw.TEXT, 1f);
+        Draw.bold(g, Draw.clip(m instanceof InterfaceModule ? "Settings" : m.name,pw-(m.toggleable?41:4)), px, py, Draw.TEXT, 1f);
         Draw.text(g, Draw.clip(m.description, pw - 50), px, py + 13, Draw.SUB, 1f);
         if (m.toggleable) {
             drawSwitch(g, m, 9, px + pw - 30, py + 3, m.isEnabled());
@@ -265,6 +360,8 @@ public class ClickGuiScreen extends Screen {
         int startY = viewTop - Math.round(scroll);
         int cy = startY;
         String lastGroup = null;
+        if (m instanceof InterfaceModule) cy += drawBinding(g,px,cy,rowW,Keybinds.menu(),true);
+        else if (m.toggleable) cy += drawBinding(g,px,cy,rowW,Keybinds.forModule(m),false);
         if (m instanceof SkinChanger skin) cy += drawSkinLibrary(g,skin,px,cy,rowW);
         for (Setting s : m.settings) {
             if (!s.isVisible()) {
@@ -531,13 +628,32 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
-        if (my>=viewTop && my<viewBottom) scrollTarget = (float) Math.max(0, Math.min(maxScroll, scrollTarget - scrollY * 28));
+        if (mx>=sidebarLeft && mx<sidebarRight && my>=sidebarTop && my<sidebarBottom)
+            sidebarScroll = Math.max(0, Math.min(sidebarMaxScroll, sidebarScroll-(int)Math.round(scrollY*24)));
+        else if (my>=viewTop && my<viewBottom)
+            scrollTarget = (float) Math.max(0, Math.min(maxScroll, scrollTarget - scrollY * 28));
         return true;
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == InputConstants.KEY_RSHIFT) {
+        if (capturingKey != null) {
+            if (event.key() == InputConstants.KEY_ESCAPE) {
+                capturingKey = null;
+                keyHint = "Canceled";
+            } else {
+                boolean clear = capturingKey != Keybinds.menu() && event.key() == InputConstants.KEY_BACKSPACE;
+                InputConstants.Key key = clear ? InputConstants.UNKNOWN : InputConstants.getKey(event);
+                String error = Keybinds.assign(capturingKey, key);
+                if (error == null) {
+                    capturingKey = null;
+                    keyHint = clear ? "Keybind cleared" : "Keybind saved";
+                } else keyHint = error;
+            }
+            return true;
+        }
+        if (Keybinds.isMenuKey(event)) {
+            Keybinds.suppressNextMenuClick();
             onClose();
             return true;
         }

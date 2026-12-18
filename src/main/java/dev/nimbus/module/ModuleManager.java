@@ -16,9 +16,11 @@ public final class ModuleManager {
         register(new StorageFinder());
         register(new SpawnerFinder());
         register(new SusChunkFinder());
+        register(new PlayerEsp());
         register(new RegionMap());
         register(new HudModule());
         register(new SkinChanger());
+        register(new Freecam());
         register(new InterfaceModule());
     }
 

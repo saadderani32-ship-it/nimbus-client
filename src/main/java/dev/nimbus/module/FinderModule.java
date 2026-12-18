@@ -62,6 +62,7 @@ public abstract class FinderModule extends Module {
     public NumberSetting rainbowSpeed;
     // Visibility
     public BoolSetting throughWalls;
+    public BoolSetting fullHeight;
     public NumberSetting range;
     public BoolSetting distanceFade;
     // Animation
@@ -129,6 +130,7 @@ public abstract class FinderModule extends Module {
             LevelChunk chunk=level.getChunkSource().getChunkNow(c.x,c.z);
             if(chunk==null){normalCache.remove(c);changed=true;continue;}
             List<Target> found=new ArrayList<>();
+            Set<BlockPos> processed=new HashSet<>();
             LevelChunkSection[] sections=chunk.getSections();
             for(int si=0;si<sections.length;si++){
                 int baseY=level.getSectionYFromSectionIndex(si)*16;
@@ -139,7 +141,7 @@ public abstract class FinderModule extends Module {
                     TargetType type=TargetType.ofScanBlock(state);
                     if(type==null||(mask&(1<<type.ordinal()))==0)continue;
                     BlockPos pos=new BlockPos(c.x*16+x,baseY+y,c.z*16+z);
-                    found.add(new Target(pos,type,shapeBox(level,state,pos),new AABB(pos)));
+                    if(processed.add(pos))found.add(makeTarget(level,pos,state,type,processed));
                 }
             }
             normalCache.put(c,List.copyOf(found));changed=true;
@@ -197,6 +199,7 @@ public abstract class FinderModule extends Module {
         group("Visibility");
         throughWalls = add(new BoolSetting("Through Walls", true));
         range = add(new NumberSetting("Range", 128, 16, 256, 8, " blocks"));
+        fullHeight = add(new BoolSetting("Full Height",true));
         distanceFade = add(new BoolSetting("Distance Fade", true));
 
         group("Animation");
@@ -284,13 +287,13 @@ public abstract class FinderModule extends Module {
                         continue;
                     }
                     BlockPos pos = be.getBlockPos();
-                    if (pos.distToCenterSqr(p.x, p.y, p.z) > rSq) {
+                    if (ChunkHeuristics.rangeSquared(pos.getX()+.5-p.x,pos.getY()+.5-p.y,pos.getZ()+.5-p.z,fullHeight.get()) > rSq) {
                         continue;
                     }
                     if (!done.add(pos)) {
                         continue;
                     }
-                    out.add(makeTarget(level, be, type, done));
+                    out.add(makeTarget(level,pos,be.getBlockState(),type,done));
                 }
             }
         }
@@ -308,9 +311,7 @@ public abstract class FinderModule extends Module {
         }
     }
 
-    private Target makeTarget(ClientLevel level, BlockEntity be, TargetType type, Set<BlockPos> done) {
-        BlockPos pos = be.getBlockPos();
-        BlockState state = be.getBlockState();
+    private Target makeTarget(ClientLevel level, BlockPos pos, BlockState state, TargetType type, Set<BlockPos> done) {
         AABB full = new AABB(pos);
         AABB exact = shapeBox(level, state, pos);
 
@@ -323,6 +324,7 @@ public abstract class FinderModule extends Module {
                 exact = exact.minmax(shapeBox(level, otherState, other));
                 full = full.minmax(new AABB(other));
                 done.add(other);
+                if(other.getX()<pos.getX()||(other.getX()==pos.getX()&&other.getZ()<pos.getZ()))pos=other;
             }
         }
         return new Target(pos, type, exact, full);
@@ -382,8 +384,8 @@ public abstract class FinderModule extends Module {
             double cx = (box.minX + box.maxX) * 0.5;
             double cy = (box.minY + box.maxY) * 0.5;
             double cz = (box.minZ + box.maxZ) * 0.5;
-            double dist = Math.sqrt((cx - cam.x) * (cx - cam.x) + (cy - cam.y) * (cy - cam.y)
-                    + (cz - cam.z) * (cz - cam.z));
+            double dist = Math.sqrt(ChunkHeuristics.rangeSquared(cx-cam.x,cy-cam.y,cz-cam.z,fullHeight.get()));
+            double spatialDist=Math.sqrt(ChunkHeuristics.rangeSquared(cx-cam.x,cy-cam.y,cz-cam.z,false));
             if (dist > maxRange) {
                 continue;
             }
@@ -407,7 +409,7 @@ public abstract class FinderModule extends Module {
             if (doOutline) {
                 double w = outlineWidth.get();
                 if (scaleWithDistance.get()) {
-                    w *= Math.max(1.0, dist / 12.0);
+                    w *= Math.min(24,Math.max(1.0, spatialDist / 12.0));
                 }
                 outline(main, m, box, w, corners, cornerLength.get(), r, g, b, outlineA * mul);
             }
@@ -443,7 +445,7 @@ public abstract class FinderModule extends Module {
     }
 
     /** Outline built from thin cuboids, so thickness is a plain world-space value. */
-    private static void outline(Batch b, Matrix4fc m, AABB box, double w, boolean corners, double frac,
+    public static void outline(Batch b, Matrix4fc m, AABB box, double w, boolean corners, double frac,
                                 float r, float g, float bl, float a) {
         double x0 = box.minX, y0 = box.minY, z0 = box.minZ;
         double x1 = box.maxX, y1 = box.maxY, z1 = box.maxZ;
@@ -495,6 +497,11 @@ public abstract class FinderModule extends Module {
         Vec3 start = tracerOrigin.is("Feet")
                 ? new Vec3(feet.x, feet.y + 0.1, feet.z)
                 : cam.add(look.scale(0.5));
+        traceRibbon(b,m,start,look,tx,ty,tz,tracerWidth.get(),r,g,bl,a);
+    }
+
+    public static void traceRibbon(Batch b,Matrix4fc m,Vec3 start,Vec3 look,
+                        double tx,double ty,double tz,double lineWidth,float r,float g,float bl,float a){
         Vec3 d = new Vec3(tx - start.x, ty - start.y, tz - start.z);
         if (d.lengthSqr() < 1.0e-4) {
             return;
@@ -503,11 +510,12 @@ public abstract class FinderModule extends Module {
         if (side.lengthSqr() < 1.0e-6) {
             side = d.cross(new Vec3(0, 1, 0));
             if (side.lengthSqr() < 1.0e-6) {
-                return;
+                side=d.cross(new Vec3(1,0,0));
+                if(side.lengthSqr()<1e-6)return;
             }
         }
         side = side.normalize();
-        double width = tracerWidth.get() * 0.5;
+        double width = lineWidth * 0.5;
         // Widen toward the target so distant tracers retain readable screen thickness.
         Vec3 endSide = side.scale(width * Math.max(1.0, d.length() / 12.0));
         side = side.scale(width * 0.5);

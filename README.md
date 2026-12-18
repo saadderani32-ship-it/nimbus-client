@@ -1,4 +1,4 @@
-# Nimbus Client v1.2.0 (test build source)
+# Nimbus Client v1.4.0 (test build source)
 
 Fabric for Minecraft Java **1.21.11** / Java 21. The previous Nimbus settings in `config/nimbus.json` remain supported. The enabled module list, glass opacity and kelp threshold controls use updated names/defaults so old restrictive settings do not hide these changes.
 
@@ -6,9 +6,23 @@ Fabric for Minecraft Java **1.21.11** / Java 21. The previous Nimbus settings in
 
 This is the source project, **not a compiled mod**. It is ready to try with the existing GitHub Actions workflow. Extract the ZIP, upload its contents to the root of the existing `nimbus-client` repository (including `src` and `build.gradle` / `gradle.properties`), and replace the matching files. Keep the existing `.github/workflows/build.yml`, or upload the one included here if missing.
 
-After committing, open **Actions → build → latest run → Artifacts → nimbus-client**. Extract that artifact and put the compiled `nimbus-client-1.2.0.jar` (not a sources JAR or the ZIP) in Minecraft's mods folder, replacing any older Nimbus jar. Launch with Fabric Loader 0.18.4 and Fabric API 0.141.3+1.21.11.
+After committing, open **Actions → build → latest run → Artifacts → nimbus-client**. Extract that artifact and put the compiled `nimbus-client-1.4.0.jar` (not a sources JAR or the ZIP) in Minecraft's mods folder, replacing any older Nimbus jar. Launch with Fabric Loader 0.18.4 and Fabric API 0.141.3+1.21.11.
 
-Right Shift opens/closes the GUI. Click a module's row to select it; right-click or click its status dot to toggle it. The settings header has its own on/off switch, and settings auto-save on closing the menu.
+Right Shift opens/closes the GUI by default. Click a module's name to select it, right-click the name or click the status dot to toggle it. Click the key button beside each module to assign a keyboard hotkey. Right-click the key button to clear it. The Settings tab contains the Menu Hotkey and the existing glass/theme controls. All bindings use Minecraft's Controls and persist in options.txt; settings auto-save on menu close.
+
+## v1.4.0 changes
+
+- **Settings tab:** choose Menu Hotkey and press a keyboard key. Escape cancels capture. Right-click the menu hotkey row to restore Right Shift. The menu cannot be unbound; a binding already used by a Minecraft/Nimbus control is rejected with an explanation. The existing Interface settings are retained.
+- **Module keybinds:** click the compact button next to a module, or Module Hotkey in its settings pane. Press a key to assign; Escape cancels, Backspace or right-click clears. Key labels show the assigned key. Hotkeys only toggle while the game is in focus and no GUI is open. Bindings remain available in Minecraft's usual Options > Controls.
+- **Freecam:** under Client. Works only in a private, unpublished single-player world. Camera motion uses your configured forward/back/left/right/jump/sneak controls; sprint doubles selected speed (1–40 blocks/sec). The camera position is independent of player movement and can pass through blocks. Mouse look shares the player's orientation; player gravity and physics are not altered. The player keeps falling if airborne. Mining/attack/use are blocked while detached, so switch Freecam off before interacting. It does not fetch additional chunks, and terrain visibility depends on Minecraft rendering loaded chunks. Automatically disables when leaving the world, dying or opening the world to LAN; never starts automatically after restarting. A HUD status indicator shows when it is active.
+- **Sidebar:** individual key buttons, independent status dots, and scrollable module list for smaller displays.
+
+## v1.3.0 changes
+
+- **Full-height Block ESP:** Full Height is enabled by default for Storage Finder and Spawner Finder. Range now measures horizontal distance, so every loaded section from the dimension's minimum to maximum build height is eligible even if it is hundreds of blocks above or below you. The incremental block-state scan recognizes all existing storage/spawner types, not just block entities. No unloaded chunks or information not sent to the client can be detected.
+- **Sus Chunk Finder:** Storage Detection counts storage blocks across all loaded vertical sections (chests including both halves, barrels, shulker boxes, ender chests, droppers, dispensers and hoppers). The minimum is one by default and can be increased to reduce false positives. Color-coded translucent 16x16 evidence volumes show storage counts per occupied section and the total within that chunk. Toggle Chunk Labels, Volume Fill Opacity, Highlight Opacity and Chunk Style. Labels are shown for through-wall highlights and are projected in front of the camera; overlapping/far-off-screen labels are omitted for readability. Storage counts are counts of blocks, not unique inventories or item quantities.
+- **Full-height dugouts:** scan from the dimension ceiling to the bottom, detecting broad covered air pockets with flat floors. Dugout Scan Height can restrict the heuristic to below Y=0 instead; nearby natural caves and structures may still trigger it.
+- **Player ESP:** new togglable module under Finders. Highlights the bounding boxes of other loaded players with configurable outlines, optional fill and optional crosshair/feet tracers (on by default), color, opacity, distance and through-wall setting. It cannot reveal players not loaded or sent by the server. Use only in your own or permitted worlds.
 
 ## v1.2.0 changes
 
@@ -16,7 +30,7 @@ Right Shift opens/closes the GUI. Click a module's row to select it; right-click
 - **Storage Finder (Block ESP):** chests and other storage highlights retained; droppers, dispensers, levers, pistons and sticky pistons use a new incremental block-state scan, in addition to the existing block-entity path. Each has a toggle and individual color. If Dispensers was previously switched off, enable it in the Targets group.
 - **Kelp detection:** checks each column instead of a single biome point. Counts continuous KELP / KELP_PLANT blocks across section boundaries. Defaults to 10 blocks and one tall column, with optional Ocean Biomes Only. Configurable chat and action-bar alerts, coordinates, reasons and more visible chunk frames. Natural kelp can trigger hits.
 - **Deep Dugouts:** detects broad flats of at least 6x6 supported deep floor with at least 3 blocks of continuous air above, below Y=0. Width/height are adjustable, and dugout highlights have a separate color. This is a geometric heuristic within loaded chunks, not proof of player activity; natural caves may also match and cross-chunk excavations may be missed.
-- **ClickGUI:** single rounded glass surface, translucent navigation, more readable settings and genuine vanilla menu blur. Interface > Blur Background and Glass Opacity control the effect. Actual blur strength follows Minecraft's menu-blur setting.
+- **ClickGUI:** single rounded glass surface, translucent navigation, more readable settings and genuine vanilla menu blur. Settings > Blur Background and Glass Opacity control the effect. Actual blur strength follows Minecraft's menu-blur setting.
 
 ## Other modules
 
@@ -31,8 +45,10 @@ Storage Finder and Spawner Finder retain their settings. The rendering patch use
 
 ## Testing status
 
-The JDK syntax parser accepted all 28 Java sources; all mod resource JSON parses; 10 standalone chunk-heuristic/region-grid checks passed (see tests/HeuristicsCheck.java). Full Gradle compilation and Minecraft runtime validation are still required: Gradle and dependencies are unavailable in the packaging environment.
+The JDK syntax parser accepted all Java sources; all mod resource JSON parses; 16 standalone chunk-heuristic/region-grid checks and 8 Freecam motion math checks passed (see tests/). Full Gradle compilation and Minecraft runtime validation are still required: Gradle and dependencies are unavailable in the packaging environment. In-game camera positioning, movement, rendering, keybind event handling, projection and tracer behavior have not been validated.
 
-Suggested test in your own world: open the GUI, toggle HUD/Region Map, move across a region border, import two skins and test rotation, place test storage blocks/spawners, enable their tracers, place a single tall kelp column spanning a section boundary, test a 6x6x3 dugout below Y=0, check lever and piston highlighting, verify menu blur, change worlds, disable modules and restart. Only use finder functionality in worlds/servers where it is allowed.
+New v1.4.0 test in a private single-player world: rebind the menu, close and reopen with the new key, assign and clear a module key, reject a duplicate key, restart and verify both settings persist. Enable Freecam while airborne, verify the physical player falls while the camera moves, test all movement keys and speed slider, verify interaction stops during Freecam, then disable it and resume normal controls. Check automatic deactivation on death or world exit and verify it cannot enable when connected remotely.
+
+Prior-feature test in your own world: open the GUI, toggle HUD/Region Map, move across a region border, import two skins and test rotation, place test storage blocks/spawners, enable their tracers, place a single tall kelp column spanning a section boundary, test a 6x6x3 dugout below Y=0, check lever and piston highlighting, place containers at high and low Y within the same loaded chunk range, test storage section labels and counts, test the new Player ESP with a consenting player in a private world, verify menu blur, change worlds, disable modules and restart. Only use finder functionality in worlds/servers where it is allowed.
 
 Do not assume the tracer patch has resolved all rendering issues until it is tested in game, especially with Sodium/Iris.

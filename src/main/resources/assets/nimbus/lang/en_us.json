@@ -6,5 +6,7 @@
   "key.nimbus.toggle.sus_chunk_finder": "Toggle Sus Chunk Finder",
   "key.nimbus.toggle.region_map": "Toggle Region Map",
   "key.nimbus.toggle.hud": "Toggle HUD",
-  "key.nimbus.toggle.skin_changer": "Toggle Skin Changer"
+  "key.nimbus.toggle.skin_changer": "Toggle Skin Changer",
+  "key.nimbus.toggle.player_esp": "Toggle Player ESP",
+  "key.nimbus.toggle.freecam": "Toggle Freecam"
 }

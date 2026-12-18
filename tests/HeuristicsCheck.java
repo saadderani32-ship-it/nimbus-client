@@ -25,6 +25,19 @@ public final class HeuristicsCheck {
         Arrays.fill(floor,true);
         check(ChunkHeuristics.largestSquare(floor,16,16)==16,"full flat excavation");
         check(RegionGrid.id(4,4)==5&&RegionGrid.cell(-225000)==0&&RegionGrid.cell(225000)==-1,"region grid unchanged");
-        System.out.println("All 10 standalone heuristic/grid checks passed.");
+        check(ChunkHeuristics.rangeSquared(12,383,5,true)==169,"full-height range ignores vertical distance");
+        check(ChunkHeuristics.rangeSquared(12,383,5,false)==169+383*383,"normal range includes vertical distance");
+        var cavity=new ChunkHeuristics.CavityColumns();
+        cavity.skipAir(32);
+        check(cavity.sample(0,0,false,true)==-1,"open sky does not count as a covered dugout");
+        cavity.skipAir(16);
+        check(cavity.sample(0,0,false,true)==16,"covered air across an entire section detected");
+        cavity.sample(1,1,false,true);
+        for(int i=0;i<3;i++)cavity.sample(1,1,true,false);
+        check(cavity.sample(1,1,false,true)==3,"covered three-block cavity detected");
+        cavity.sample(2,2,false,false);
+        for(int i=0;i<3;i++)cavity.sample(2,2,true,false);
+        check(cavity.sample(2,2,false,true)==-1,"water does not serve as roof");
+        System.out.println("All 16 standalone heuristic/grid checks passed.");
     }
 }

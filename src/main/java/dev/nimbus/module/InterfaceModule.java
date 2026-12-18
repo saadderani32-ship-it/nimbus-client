@@ -17,7 +17,7 @@ public class InterfaceModule extends Module {
     public NumberSetting animSpeed;
 
     public InterfaceModule() {
-        super("Interface", "Colors and animation of this menu.", Category.CLIENT);
+        super("Interface", "Colors and animation of this menu.", Category.SETTINGS);
         INSTANCE = this;
         toggleable = false;
         enabled = true;

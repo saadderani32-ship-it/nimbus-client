@@ -3,6 +3,13 @@
   "minVersion": "0.8",
   "package": "dev.nimbus.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["LocalSkinMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "LocalSkinMixin",
+    "FreecamInputMixin",
+    "FreecamCameraMixin",
+    "FreecamInteractionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

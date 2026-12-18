@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import dev.nimbus.module.FinderModule;
 import dev.nimbus.module.ModuleManager;
+import dev.nimbus.module.PlayerEsp;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
@@ -43,7 +44,7 @@ public final class EspRenderer {
                 break;
             }
         }
-        if (!any && !dev.nimbus.module.SusChunkFinder.INSTANCE.isEnabled()) {
+        if (!any && !dev.nimbus.module.SusChunkFinder.INSTANCE.isEnabled() && !PlayerEsp.INSTANCE.isEnabled()) {
             return;
         }
 
@@ -52,7 +53,8 @@ public final class EspRenderer {
 
         float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Entity viewer = mc.getCameraEntity() != null ? mc.getCameraEntity() : mc.player;
-        Vec3 look = viewer.getViewVector(partial);
+        var cameraForward=mc.gameRenderer.getMainCamera().forwardVector();
+        Vec3 look = new Vec3(cameraForward.x(),cameraForward.y(),cameraForward.z()).normalize();
         Vec3 feet = viewer.getPosition(partial);
 
         matrices.pushPose();
@@ -69,6 +71,7 @@ public final class EspRenderer {
         if (dev.nimbus.module.SusChunkFinder.INSTANCE.isEnabled()) {
             dev.nimbus.module.SusChunkFinder.INSTANCE.render(DEPTH, WALLS, pose, cam);
         }
+        if(PlayerEsp.INSTANCE.isEnabled())PlayerEsp.INSTANCE.render(mc,DEPTH,WALLS,pose,cam,look,feet,partial);
         matrices.popPose();
 
         DEPTH.flush(mc);

@@ -14,6 +14,8 @@ public abstract class Module {
     /** False for modules that are always active (the Interface module). */
     public boolean toggleable = true;
     protected boolean enabled;
+    /** Session-only modules can save settings without restoring active state. */
+    public boolean persistEnabled = true;
 
     private String currentGroup = "";
 

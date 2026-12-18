@@ -2,7 +2,8 @@ package dev.nimbus.module;
 
 public enum Category {
     RENDER("Finders"),
-    CLIENT("Client");
+    CLIENT("Client"),
+    SETTINGS("Settings");
 
     public final String label;
 

@@ -29,7 +29,7 @@ public final class Config {
         JsonObject root = new JsonObject();
         for (Module m : ModuleManager.all()) {
             JsonObject mo = new JsonObject();
-            mo.addProperty("enabled", m.isEnabled());
+            mo.addProperty("enabled", m.persistEnabled && m.isEnabled());
             JsonObject so = new JsonObject();
             for (Setting s : m.settings) {
                 s.save(so);
@@ -69,7 +69,7 @@ public final class Config {
                         s.load(so);
                     }
                 }
-                if (m.toggleable && mo.has("enabled")) {
+                if (m.toggleable && m.persistEnabled && mo.has("enabled")) {
                     m.setEnabled(mo.get("enabled").getAsBoolean());
                 }
             }
