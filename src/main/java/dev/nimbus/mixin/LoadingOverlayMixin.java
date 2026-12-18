@@ -42,7 +42,7 @@ public abstract class LoadingOverlayMixin {
 
         // Rotating/cycling enchantment-glyph line.
         String phrase = GLYPHS[(int) ((now / 700L) % GLYPHS.length)];
-        Component glyph = Component.literal(phrase).withStyle(Style.EMPTY.withFont(Identifier.fromNamespaceAndPath("minecraft", "alt")));
+        Component glyph = Component.literal(phrase);
         int glyphW = this.minecraft.font.width(glyph);
         int glyphColor = (0xC0 << 24) | GLYPH;
         int glyphY = logoY - 8;
