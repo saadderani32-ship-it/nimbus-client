@@ -46,17 +46,17 @@ public abstract class LoadingOverlayMixin {
         int glyphW = this.minecraft.font.width(glyph);
         int glyphColor = (0xC0 << 24) | GLYPH;
         int glyphY = logoY - 8;
-        g.pose().pushPose();
+        g.pose().pushMatrix();
         boolean rotated = ((now / 1400L) % 2L) == 1L;
         if (rotated) {
             float cx = w / 2.0F;
             float cy = glyphY + 4.0F;
-            g.pose().translate(cx, cy, 0.0F);
-            g.pose().mulPose(new org.joml.Quaternionf().rotationZ((float) Math.toRadians(90.0F)));
-            g.pose().translate(-cx, -cy, 0.0F);
+            g.pose().translate(cx, cy);
+            g.pose().rotate((float) Math.toRadians(90.0F));
+            g.pose().translate(-cx, -cy);
         }
         g.drawString(this.minecraft.font, glyph, (w - glyphW) / 2, glyphY, glyphColor, false);
-        g.pose().popPose();
+        g.pose().popMatrix();
 
         // NIMBUS title
         String text = "NIMBUS";
@@ -64,11 +64,11 @@ public abstract class LoadingOverlayMixin {
         int textW = this.minecraft.font.width(text);
         int x = Math.round((w - textW * scale) / 2.0F);
         int y = Math.round(logoY + (60 - this.minecraft.font.lineHeight * scale) / 2.0F) + 8;
-        g.pose().pushPose();
-        g.pose().translate(x, y, 0.0F);
-        g.pose().scale(scale, scale, 1.0F);
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(scale, scale);
         g.drawString(this.minecraft.font, text, 0, 0, (alpha << 24) | ACCENT, false);
-        g.pose().popPose();
+        g.pose().popMatrix();
 
         // Simple progress bar (visual).
         int barW = Math.min(w - 40, 240);
