@@ -38,7 +38,14 @@ public final class Config {
             root.add(m.name, mo);
         }
         try {
-            Files.writeString(file(), GSON.toJson(root));
+            Files.createDirectories(file().getParent());
+            Path temporary = file().resolveSibling("nimbus.json.tmp");
+            Files.writeString(temporary, GSON.toJson(root));
+            try {
+                Files.move(temporary, file(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(temporary, file(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
             NimbusClient.LOGGER.warn("Could not save config", e);
         }
@@ -71,3 +78,4 @@ public final class Config {
         }
     }
 }
+

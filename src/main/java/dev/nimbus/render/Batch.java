@@ -38,6 +38,8 @@ public final class Batch {
     private final ByteBufferBuilder allocator = new ByteBufferBuilder(RenderType.SMALL_BUFFER_SIZE);
     private BufferBuilder buffer;
     private MappableRingBuffer vertexBuffer;
+    private double originX,originY,originZ;
+    public void beginFrame(net.minecraft.world.phys.Vec3 cam){originX=cam.x;originY=cam.y;originZ=cam.z;}
 
     public Batch(String label, RenderPipeline pipeline) {
         this.label = label;
@@ -58,8 +60,8 @@ public final class Batch {
             return;
         }
         BufferBuilder v = buf();
-        float minX = (float) x0, minY = (float) y0, minZ = (float) z0;
-        float maxX = (float) x1, maxY = (float) y1, maxZ = (float) z1;
+        float minX = (float) (x0-originX), minY = (float) (y0-originY), minZ = (float) (z0-originZ);
+        float maxX = (float) (x1-originX), maxY = (float) (y1-originY), maxZ = (float) (z1-originZ);
         // front
         v.addVertex(m, minX, minY, maxZ).setColor(r, g, b, a);
         v.addVertex(m, maxX, minY, maxZ).setColor(r, g, b, a);
@@ -100,10 +102,10 @@ public final class Batch {
             return;
         }
         BufferBuilder v = buf();
-        v.addVertex(m, (float) ax, (float) ay, (float) az).setColor(r, g, b, a);
-        v.addVertex(m, (float) bx, (float) by, (float) bz).setColor(r, g, b, a);
-        v.addVertex(m, (float) cx, (float) cy, (float) cz).setColor(r, g, b, a);
-        v.addVertex(m, (float) dx, (float) dy, (float) dz).setColor(r, g, b, a);
+        v.addVertex(m, (float) (ax-originX), (float) (ay-originY), (float) (az-originZ)).setColor(r, g, b, a);
+        v.addVertex(m, (float) (bx-originX), (float) (by-originY), (float) (bz-originZ)).setColor(r, g, b, a);
+        v.addVertex(m, (float) (cx-originX), (float) (cy-originY), (float) (cz-originZ)).setColor(r, g, b, a);
+        v.addVertex(m, (float) (dx-originX), (float) (dy-originY), (float) (dz-originZ)).setColor(r, g, b, a);
     }
 
     /** Uploads and draws everything collected this frame, then resets. */
@@ -116,9 +118,13 @@ public final class Batch {
         MeshData.DrawState state = mesh.drawState();
         VertexFormat format = state.format();
 
-        GpuBuffer vertices = upload(state, format, mesh);
-        draw(mc, mesh, state, vertices);
-        vertexBuffer.rotate();
+        try {
+            GpuBuffer vertices = upload(state, format, mesh);
+            draw(mc, mesh, state, vertices);
+            vertexBuffer.rotate();
+        } finally {
+            mesh.close();
+        }
     }
 
     private GpuBuffer upload(MeshData.DrawState state, VertexFormat format, MeshData mesh) {
@@ -176,7 +182,6 @@ public final class Batch {
             pass.drawIndexed(0, 0, state.indexCount(), 1);
         }
 
-        mesh.close();
     }
 
     public void close() {
@@ -187,3 +192,4 @@ public final class Batch {
         }
     }
 }
+

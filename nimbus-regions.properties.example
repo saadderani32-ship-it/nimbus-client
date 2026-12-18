@@ -1,0 +1,3 @@
+# Copy into Minecraft's config/nimbus-regions.properties and add verified names.
+# This optional file is read when Region Map is enabled.
+5=NA East

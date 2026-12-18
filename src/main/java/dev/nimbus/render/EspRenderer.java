@@ -43,7 +43,7 @@ public final class EspRenderer {
                 break;
             }
         }
-        if (!any) {
+        if (!any && !dev.nimbus.module.SusChunkFinder.INSTANCE.isEnabled()) {
             return;
         }
 
@@ -56,7 +56,8 @@ public final class EspRenderer {
         Vec3 feet = viewer.getPosition(partial);
 
         matrices.pushPose();
-        matrices.translate(-cam.x, -cam.y, -cam.z);
+        DEPTH.beginFrame(cam);
+        WALLS.beginFrame(cam);
         Matrix4f pose = matrices.last().pose();
 
         for (FinderModule m : ModuleManager.finders()) {
@@ -65,9 +66,13 @@ public final class EspRenderer {
             }
         }
 
+        if (dev.nimbus.module.SusChunkFinder.INSTANCE.isEnabled()) {
+            dev.nimbus.module.SusChunkFinder.INSTANCE.render(DEPTH, WALLS, pose, cam);
+        }
         matrices.popPose();
 
         DEPTH.flush(mc);
         WALLS.flush(mc);
     }
 }
+

@@ -29,6 +29,7 @@ public class NimbusClient implements ClientModInitializer {
         ModuleManager.init();
         Config.load();
         EspRenderer.init();
+        dev.nimbus.render.HudRenderer.init();
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main"));
@@ -67,3 +68,4 @@ public class NimbusClient implements ClientModInitializer {
         LOGGER.info("Nimbus Client loaded");
     }
 }
+

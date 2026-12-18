@@ -1,56 +1,30 @@
-# Nimbus Client (Fabric, Minecraft 1.21.11)
+# Nimbus Client v1.1.0 (test build source)
 
-Client-side Fabric mod with a ClickGUI and two modules.
+Fabric for Minecraft Java **1.21.11** / Java 21. The previous Nimbus settings in `config/nimbus.json` are still supported.
 
-- **Right Shift** opens the ClickGUI (rebindable in Options > Controls > Nimbus Client).
-- Every module also has an unbound toggle key in the same Controls category.
-- Settings are saved to `config/nimbus.json` when the GUI closes and when the game exits.
+## Build and install
 
-## Modules
+This is the source project, **not a compiled mod**. It is ready to try with the existing GitHub Actions workflow. Extract the ZIP, upload its contents to the root of the existing `nimbus-client` repository (including `src` and `build.gradle` / `gradle.properties`), and replace the matching files. Keep the existing `.github/workflows/build.yml`, or upload the one included here if missing.
 
-**Storage Finder** - chests, trapped chests, ender chests, barrels, shulker boxes, droppers, dispensers, hoppers (each toggleable).
-**Spawner Finder** - spawners and trial spawners, plus optional chat alerts with coordinates.
+After committing, open **Actions → build → latest run → Artifacts → nimbus-client**. Extract that artifact and put the compiled `nimbus-client-1.1.0.jar` (not a sources JAR or the ZIP) in Minecraft's mods folder, replacing v1.0.0. Launch with Fabric Loader 0.18.4 and Fabric API 0.141.3+1.21.11.
 
-Both share the same settings:
+Right Shift opens/closes the GUI. Click a module's row to select it; right-click or click its status dot to toggle it. The settings header has its own on/off switch, and settings auto-save on closing the menu.
 
-| Group | Settings |
-|---|---|
-| Appearance | Render Mode (Outline / Fill / Both), Box Shape (Exact / Full Block), Outline Style (Solid / Corners), Corner Length, Merge Double Chests |
-| Opacity | Outline Opacity, Fill Opacity |
-| Outline | Outline Width, Scale With Distance |
-| Color | Color Mode (Per Type / Single / Rainbow / Distance), color pickers, Rainbow Speed |
-| Visibility | Through Walls, Range, Distance Fade |
-| Animation | Pulse, Pulse Speed |
-| Tracers | Tracers, Origin (Crosshair / Feet), Opacity, Width |
-| Scanning | Scan Interval |
+## New modules
 
-The **Interface** module (Client tab) controls the GUI accent color, rainbow accent, corner radius, window opacity and animation speed.
+- **HUD**: large customizable Nimbus logo on the top right, active module list below it; independent color, scale and background settings.
+- **Region Map**: top-left 9×9 coordinate-only grid, current shard and marker, and configurable border-distance warnings. This is a static map based on the publicly listed 50,000-block shard layout at https://donutmarket.cc/shards, not a live server feed. The grid runs from -225,000 inclusive to +225,000 exclusive on X and Z. See also https://donut.auction/regions. Shard 5 is labeled NA East in the source map. To label other shards, add verified hosting assignments to `config/nimbus-regions.properties` (see example), then toggle Region Map off/on. No live maintenance or ping estimates are provided. Map shows only in the Overworld.
+- **Skin Changer**: click Skin Changer, drag one or multiple standard 64×64 Minecraft PNG skins into the menu, or copy them to the skin folder via Open Skin Folder and Refresh. Browse with arrows and use Included/Excluded to choose your rotation pool. Set Single/Sequential/Random with interval 5 seconds by default. Skin face preview and classic/slim choice. Changes are local visual changes, not account changes; turning off restores the original skin.
+- **Sus Chunk Finder**: configurable ocean-kelp height and tall-column count, mature amethyst count, and constructed-block thresholds, chunk border highlights, coordinates and reasons. This is a heuristic, not confirmation of a player base. Natural generation and ordinary structures can trigger alerts.
 
-## Build
+## Existing modules
 
-The Gradle wrapper jar is not included. With Gradle 9.x installed:
+Storage Finder and Spawner Finder retain their settings. The rendering patch uses camera-relative coordinates before float conversion, two tracer ribbons, non-culling pipelines and no depth writes. Loaded-chunk checks and safer config handling were also added.
 
-```
-gradle wrapper --gradle-version 9.2.1
-./gradlew build
-```
+## Testing status
 
-The mod is `build/libs/nimbus-client-1.0.0.jar` (not the `-sources` jar). Drop it into `mods/` together with Fabric API. To test in a dev client: `./gradlew runClient`.
+The JDK syntax parser accepted all Java sources; all mod resource JSON parses; the standalone region grid passed boundary and uniqueness checks. Full Gradle compilation and Minecraft runtime validation are still required: dependencies were inaccessible in the packaging environment.
 
-Or open the folder in IntelliJ IDEA and let it import the Gradle project.
+Suggested test in your own world: open the GUI, toggle HUD/Region Map, move across a region border, import two skins and test rotation, place test storage blocks/spawners, enable their tracers, scan a test kelp/amethyst chunk, change worlds, disable modules and restart. Only use finder functionality in worlds/servers where it is allowed.
 
-## Notes
-
-- Mojang official mappings are used because Fabric's 1.21.11 rendering docs are written against them. Requires Java 21.
-- Outlines are drawn as thin cuboids rather than GL lines, because line width became a per-vertex attribute in 1.21.11. That also makes "Outline Width" a plain world-space value.
-- Through-walls drawing uses a custom `RenderPipeline` with `DepthTestFunction.NO_DEPTH_TEST`.
-- Many servers prohibit client-side ESP. Check the rules of any server before using this.
-
-## If the build fails
-
-This was written against the 1.21.11 APIs without being compiled. The most likely places for a name to be off by one are:
-
-- `render/Batch.java` and `render/Pipelines.java` - blaze3d buffer / pipeline calls
-- `render/EspRenderer.java` - `WorldRenderEvents.BEFORE_TRANSLUCENT`, `context.worldState().cameraRenderState.pos`
-- `gui/ClickGuiScreen.java` - `MouseButtonEvent` / `KeyEvent` method signatures (`net.minecraft.client.input`)
-- `module/TargetType.java` - block entity class names
+Do not assume the tracer patch has resolved all rendering issues until it is tested in game, especially with Sodium/Iris.

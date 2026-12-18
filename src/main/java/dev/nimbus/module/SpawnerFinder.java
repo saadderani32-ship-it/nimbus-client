@@ -46,3 +46,4 @@ public class SpawnerFinder extends FinderModule {
                 Component.literal("[Nimbus] " + text).withStyle(ChatFormatting.GREEN), false);
     }
 }
+

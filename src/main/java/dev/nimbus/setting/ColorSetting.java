@@ -54,11 +54,13 @@ public class ColorSetting extends Setting {
         if (in.has(name) && in.get(name).isJsonArray()) {
             try {
                 JsonArray a = in.getAsJsonArray(name);
-                h = a.get(0).getAsFloat();
-                s = a.get(1).getAsFloat();
-                v = a.get(2).getAsFloat();
+                float nh=a.get(0).getAsFloat(), ns=a.get(1).getAsFloat(), nv=a.get(2).getAsFloat();
+                if(Float.isFinite(nh)&&Float.isFinite(ns)&&Float.isFinite(nv)){
+                    h=Math.max(0,Math.min(.999999f,nh));s=Math.max(0,Math.min(1,ns));v=Math.max(0,Math.min(1,nv));
+                }
             } catch (Exception ignored) {
             }
         }
     }
 }
+

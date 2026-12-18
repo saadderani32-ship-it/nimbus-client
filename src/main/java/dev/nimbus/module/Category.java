@@ -1,7 +1,7 @@
 package dev.nimbus.module;
 
 public enum Category {
-    RENDER("Render"),
+    RENDER("Finders"),
     CLIENT("Client");
 
     public final String label;
@@ -10,3 +10,4 @@ public enum Category {
         this.label = label;
     }
 }
+

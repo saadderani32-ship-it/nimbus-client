@@ -8,13 +8,13 @@ import net.minecraft.network.chat.Component;
 
 /** Small 2D drawing helpers: rounded rectangles, horizontal gradients and faded text. */
 public final class Draw {
-    public static final int BG = 0x101018;
-    public static final int SIDEBAR = 0x0B0B12;
-    public static final int ROW = 0x1A1A26;
-    public static final int ROW_HOVER = 0x252536;
-    public static final int TEXT = 0xEDEDF5;
-    public static final int SUB = 0x8D8DA3;
-    public static final int OFF = 0x3B3B4E;
+    public static final int BG = 0x141A19;
+    public static final int SIDEBAR = 0x202825;
+    public static final int ROW = 0x1B2220;
+    public static final int ROW_HOVER = 0x303B36;
+    public static final int TEXT = 0xEFF5F0;
+    public static final int SUB = 0xA0AEA5;
+    public static final int OFF = 0x46534C;
 
     /** Global alpha multiplier used for the open animation. */
     public static float fade = 1f;
@@ -44,6 +44,7 @@ public final class Draw {
     }
 
     public static void round(GuiGraphics g, int x, int y, int w, int h, int r, int rgb, float alpha) {
+        if (w <= 0 || h <= 0) return;
         r = Math.min(r, Math.min(w, h) / 2);
         int c = col(rgb, alpha);
         if (r <= 0) {
@@ -88,6 +89,8 @@ public final class Draw {
     }
 
     public static String clip(String s, int maxWidth) {
+        if (maxWidth < width("..")) return "";
         return width(s) <= maxWidth ? s : font().plainSubstrByWidth(s, maxWidth - width("..")) + "..";
     }
 }
+

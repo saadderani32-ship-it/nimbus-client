@@ -22,9 +22,9 @@ public class InterfaceModule extends Module {
         enabled = true;
 
         group("Theme");
-        accent = add(new ColorSetting("Accent Color", 0x7C6CFF));
+        accent = add(new ColorSetting("Accent Color", 0x9CC8AE));
         rainbow = add(new BoolSetting("Rainbow Accent", false));
-        radius = add(new NumberSetting("Corner Radius", 5, 0, 8, 1, " px"));
+        radius = add(new NumberSetting("Corner Radius", 7, 0, 10, 1, " px"));
         opacity = add(new NumberSetting("Window Opacity", 94, 50, 100, 1, "%"));
         group("Motion");
         animSpeed = add(new NumberSetting("Animation Speed", 1.0, 0.5, 2.0, 0.1, "x"));
@@ -50,3 +50,4 @@ public class InterfaceModule extends Module {
         return Mth.hsvToRgb((hue() + 0.12f) % 1f, s, v) & 0xFFFFFF;
     }
 }
+

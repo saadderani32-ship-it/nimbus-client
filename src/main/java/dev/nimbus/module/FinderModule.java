@@ -223,7 +223,8 @@ public abstract class FinderModule extends Module {
                 fresh.add(t);
             }
         }
-        targets = out;
+        known.retainAll(out.stream().map(t -> t.pos().asLong()).collect(java.util.stream.Collectors.toSet()));
+        targets = List.copyOf(out);
         if (!fresh.isEmpty()) {
             onNewTargets(mc, fresh);
         }
@@ -287,6 +288,9 @@ public abstract class FinderModule extends Module {
         float tracerA = tracerOpacity.getF() / 100f;
 
         for (Target t : list) {
+            if (lastLevel == null || lastLevel.getChunkSource().getChunkNow(t.pos().getX() >> 4, t.pos().getZ() >> 4) == null) continue;
+            BoolSetting toggle = typeToggle.get(t.type());
+            if (toggle == null || !toggle.get()) continue;
             AABB box = exactShape ? t.exact() : t.full();
             double cx = (box.minX + box.maxX) * 0.5;
             double cy = (box.minY + box.maxY) * 0.5;
@@ -403,7 +407,7 @@ public abstract class FinderModule extends Module {
                         double tx, double ty, double tz, float r, float g, float bl, float a) {
         Vec3 start = tracerOrigin.is("Feet")
                 ? new Vec3(feet.x, feet.y + 0.1, feet.z)
-                : cam.add(look.scale(0.35));
+                : cam.add(look.scale(0.5));
         Vec3 d = new Vec3(tx - start.x, ty - start.y, tz - start.z);
         if (d.lengthSqr() < 1.0e-4) {
             return;
@@ -415,13 +419,27 @@ public abstract class FinderModule extends Module {
                 return;
             }
         }
-        side = side.normalize().scale(tracerWidth.get() * 0.5);
+        side = side.normalize();
+        double width = tracerWidth.get() * 0.5;
+        // Widen toward the target so distant tracers retain readable screen thickness.
+        Vec3 endSide = side.scale(width * Math.max(1.0, d.length() / 12.0));
+        side = side.scale(width * 0.5);
 
         b.quad(m,
                 start.x - side.x, start.y - side.y, start.z - side.z,
                 start.x + side.x, start.y + side.y, start.z + side.z,
-                tx + side.x, ty + side.y, tz + side.z,
-                tx - side.x, ty - side.y, tz - side.z,
+                tx + endSide.x, ty + endSide.y, tz + endSide.z,
+                tx - endSide.x, ty - endSide.y, tz - endSide.z,
                 r, g, bl, a);
+        // A second perpendicular ribbon keeps the tracer visible in edge-on camera views.
+        Vec3 cross = d.cross(side);
+        if(cross.lengthSqr()>1.0e-10){
+            cross=cross.normalize();
+            Vec3 begin=cross.scale(width*.5), end=cross.scale(width*Math.max(1,d.length()/12));
+            b.quad(m,start.x-begin.x,start.y-begin.y,start.z-begin.z,
+                start.x+begin.x,start.y+begin.y,start.z+begin.z,
+                tx+end.x,ty+end.y,tz+end.z,tx-end.x,ty-end.y,tz-end.z,r,g,bl,a);
+        }
     }
 }
+

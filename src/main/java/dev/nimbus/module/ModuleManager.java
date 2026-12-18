@@ -15,6 +15,10 @@ public final class ModuleManager {
     public static void init() {
         register(new StorageFinder());
         register(new SpawnerFinder());
+        register(new SusChunkFinder());
+        register(new RegionMap());
+        register(new HudModule());
+        register(new SkinChanger());
         register(new InterfaceModule());
     }
 
@@ -51,3 +55,4 @@ public final class ModuleManager {
         }
     }
 }
+

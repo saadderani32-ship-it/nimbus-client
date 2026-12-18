@@ -27,3 +27,4 @@ public abstract class Setting {
 
     public abstract void load(JsonObject in);
 }
+

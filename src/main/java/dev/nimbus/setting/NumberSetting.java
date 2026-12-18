@@ -33,6 +33,7 @@ public class NumberSetting extends Setting {
     }
 
     public void set(double v) {
+        if (!Double.isFinite(v)) return;
         v = Math.max(min, Math.min(max, v));
         if (step > 0) {
             v = Math.round((v - min) / step) * step + min;
@@ -64,3 +65,4 @@ public class NumberSetting extends Setting {
         }
     }
 }
+

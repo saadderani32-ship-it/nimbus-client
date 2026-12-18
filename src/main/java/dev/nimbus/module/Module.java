@@ -67,3 +67,4 @@ public abstract class Module {
     public void onTick(Minecraft mc) {
     }
 }
+

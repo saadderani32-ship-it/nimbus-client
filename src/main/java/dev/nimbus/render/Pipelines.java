@@ -15,12 +15,16 @@ public final class Pipelines {
             RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath("nimbus", "pipeline/esp_depth"))
                     .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+                    .withCull(false)
+                    .withDepthWrite(false)
                     .build());
 
     public static final RenderPipeline WALLS = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath("nimbus", "pipeline/esp_walls"))
                     .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+                    .withCull(false)
+                    .withDepthWrite(false)
                     .build());
 
     private Pipelines() {
@@ -30,3 +34,4 @@ public final class Pipelines {
     public static void init() {
     }
 }
+
