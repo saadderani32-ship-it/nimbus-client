@@ -4,7 +4,7 @@ package dev.nimbus.module;
 public class StorageFinder extends FinderModule {
     public StorageFinder() {
         super("Storage Finder",
-                "Highlights chests, shulker boxes, droppers and more.",
+                "Block ESP: storage, droppers, dispensers, levers, pistons and more.",
                 TargetType.CHEST,
                 TargetType.TRAPPED_CHEST,
                 TargetType.ENDER_CHEST,
@@ -12,6 +12,9 @@ public class StorageFinder extends FinderModule {
                 TargetType.SHULKER,
                 TargetType.DROPPER,
                 TargetType.DISPENSER,
+                TargetType.LEVER,
+                TargetType.PISTON,
+                TargetType.STICKY_PISTON,
                 TargetType.HOPPER);
     }
 }

@@ -11,6 +11,7 @@ public class InterfaceModule extends Module {
 
     public ColorSetting accent;
     public BoolSetting rainbow;
+    public BoolSetting blur;
     public NumberSetting radius;
     public NumberSetting opacity;
     public NumberSetting animSpeed;
@@ -22,10 +23,11 @@ public class InterfaceModule extends Module {
         enabled = true;
 
         group("Theme");
-        accent = add(new ColorSetting("Accent Color", 0x9CC8AE));
+        accent = add(new ColorSetting("Accent Color", 0xAFC9FF));
         rainbow = add(new BoolSetting("Rainbow Accent", false));
-        radius = add(new NumberSetting("Corner Radius", 7, 0, 10, 1, " px"));
-        opacity = add(new NumberSetting("Window Opacity", 94, 50, 100, 1, "%"));
+        radius = add(new NumberSetting("Corner Radius", 9, 0, 12, 1, " px"));
+        opacity = add(new NumberSetting("Glass Opacity", 76, 40, 100, 1, "%"));
+        blur = add(new BoolSetting("Blur Background",true));
         group("Motion");
         animSpeed = add(new NumberSetting("Animation Speed", 1.0, 0.5, 2.0, 0.1, "x"));
     }

@@ -1,5 +1,7 @@
 package dev.nimbus.module;
 
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -20,7 +22,10 @@ public enum TargetType {
     BARREL("Barrels", 0x8B5A2B, true),
     SHULKER("Shulker Boxes", 0xFF77CC, true),
     DROPPER("Droppers", 0x44DDFF, true),
-    DISPENSER("Dispensers", 0x6699FF, false),
+    DISPENSER("Dispensers", 0x6699FF, true),
+    LEVER("Levers", 0xF9E17C, true),
+    PISTON("Pistons", 0xF5B86A, true),
+    STICKY_PISTON("Sticky Pistons", 0x88DFA4, true),
     HOPPER("Hoppers", 0xAAAAAA, false),
     SPAWNER("Spawners", 0x33FF77, true),
     TRIAL_SPAWNER("Trial Spawners", 0xFFE14D, true);
@@ -33,6 +38,20 @@ public enum TargetType {
         this.label = label;
         this.defaultColor = defaultColor;
         this.defaultOn = defaultOn;
+    }
+
+    /** Block-state fallback for devices that need not have a block entity. */
+    public static TargetType ofScanBlock(BlockState state) {
+        if (state.is(Blocks.DROPPER)) return DROPPER;
+        if (state.is(Blocks.DISPENSER)) return DISPENSER;
+        if (state.is(Blocks.LEVER)) return LEVER;
+        if (state.is(Blocks.PISTON)) return PISTON;
+        if (state.is(Blocks.STICKY_PISTON)) return STICKY_PISTON;
+        return null;
+    }
+
+    public boolean usesBlockScan() {
+        return this==DROPPER || this==DISPENSER || this==LEVER || this==PISTON || this==STICKY_PISTON;
     }
 
     /** Subclasses are checked before their parents (trapped chest before chest, dropper before dispenser). */

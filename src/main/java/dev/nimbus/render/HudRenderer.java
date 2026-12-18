@@ -11,14 +11,15 @@ import net.minecraft.resources.Identifier;
 public final class HudRenderer {
     private HudRenderer() {}
     public static void init() {
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES,
             Identifier.fromNamespaceAndPath("nimbus", "overlay"), (g,ticks) -> {
                 Minecraft mc=Minecraft.getInstance();
-                if (mc.player==null || mc.level==null || mc.screen!=null) return;
+                if (mc.player==null || mc.level==null || mc.screen instanceof dev.nimbus.gui.ClickGuiScreen) return;
                 float old=Draw.fade;
                 Draw.fade=1;
                 try {
                     if (RegionMap.INSTANCE.isEnabled()) RegionMap.INSTANCE.renderHud(g,mc);
+                    g.nextStratum();
                     if (HudModule.INSTANCE.isEnabled()) HudModule.INSTANCE.renderHud(g);
                 } finally { Draw.fade=old; }
             });

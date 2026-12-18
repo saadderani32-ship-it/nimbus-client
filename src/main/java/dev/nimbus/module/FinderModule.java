@@ -1,6 +1,11 @@
 package dev.nimbus.module;
 
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.ArrayDeque;
+import java.util.Comparator;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
@@ -74,6 +79,74 @@ public abstract class FinderModule extends Module {
     private final Set<Long> known = new HashSet<>();
     private ClientLevel lastLevel;
     private int timer;
+    private record ChunkRef(int x,int z) {}
+    private final Map<ChunkRef,List<Target>> normalCache = new LinkedHashMap<>();
+    private final ArrayDeque<ChunkRef> normalQueue = new ArrayDeque<>();
+    private int blockScanX=Integer.MIN_VALUE,blockScanZ=Integer.MIN_VALUE,blockScanRadius;
+    private int blockScanMask;
+    private volatile List<Target> normalTargets = List.of();
+
+    private void clearBlockScan() {
+        normalCache.clear(); normalQueue.clear(); normalTargets=List.of();
+        blockScanX=Integer.MIN_VALUE;blockScanZ=Integer.MIN_VALUE;blockScanMask=0;
+    }
+
+    private int enabledBlockMask() {
+        int mask=0;
+        for(var e:typeToggle.entrySet())if(e.getKey().usesBlockScan() && e.getValue().get())mask|=1<<e.getKey().ordinal();
+        return mask;
+    }
+
+    private boolean shouldScanBlock(BlockState state,int mask) {
+        TargetType type=TargetType.ofScanBlock(state);
+        return type!=null && (mask&(1<<type.ordinal()))!=0;
+    }
+
+    // Scan a bounded number of loaded chunks per tick using section palette filters.
+    // Keep the block state scan separate from the fast block-entity scan.
+    private void scanOrdinaryBlocks(Minecraft mc) {
+        int mask=enabledBlockMask();
+        if(mask==0){if(!normalCache.isEmpty()||blockScanMask!=0)clearBlockScan();return;}
+        ClientLevel level=mc.level;
+        Vec3 p=mc.player.position();
+        int cx=Mth.floor(p.x)>>4,cz=Mth.floor(p.z)>>4, radius=((int)range.get()>>4)+1;
+        if(mask!=blockScanMask){clearBlockScan();blockScanMask=mask;}
+        if(cx!=blockScanX||cz!=blockScanZ||radius!=blockScanRadius||normalQueue.isEmpty()){
+            blockScanX=cx;blockScanZ=cz;blockScanRadius=radius;
+            normalCache.keySet().removeIf(c->Math.abs(c.x-cx)>radius||Math.abs(c.z-cz)>radius||
+                level.getChunkSource().getChunkNow(c.x,c.z)==null);
+            normalTargets=normalCache.values().stream().flatMap(List::stream).toList();
+            List<ChunkRef> nearby=new ArrayList<>();
+            for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++)if(level.getChunkSource().getChunkNow(cx+dx,cz+dz)!=null)
+                nearby.add(new ChunkRef(cx+dx,cz+dz));
+            nearby.sort(Comparator.<ChunkRef>comparingInt(c->normalCache.containsKey(c)?1:0)
+                .thenComparingInt(c->(c.x-cx)*(c.x-cx)+(c.z-cz)*(c.z-cz)));
+            normalQueue.clear(); normalQueue.addAll(nearby);
+        }
+        boolean changed=false;
+        for(int i=0;i<3&&!normalQueue.isEmpty();i++){
+            ChunkRef c=normalQueue.removeFirst();
+            LevelChunk chunk=level.getChunkSource().getChunkNow(c.x,c.z);
+            if(chunk==null){normalCache.remove(c);changed=true;continue;}
+            List<Target> found=new ArrayList<>();
+            LevelChunkSection[] sections=chunk.getSections();
+            for(int si=0;si<sections.length;si++){
+                int baseY=level.getSectionYFromSectionIndex(si)*16;
+                LevelChunkSection sec=sections[si];
+                if(sec.hasOnlyAir()||!sec.maybeHas(s->shouldScanBlock(s,mask)))continue;
+                for(int y=0;y<16;y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){
+                    BlockState state=sec.getBlockState(x,y,z);
+                    TargetType type=TargetType.ofScanBlock(state);
+                    if(type==null||(mask&(1<<type.ordinal()))==0)continue;
+                    BlockPos pos=new BlockPos(c.x*16+x,baseY+y,c.z*16+z);
+                    found.add(new Target(pos,type,shapeBox(level,state,pos),new AABB(pos)));
+                }
+            }
+            normalCache.put(c,List.copyOf(found));changed=true;
+        }
+        if(changed)normalTargets=normalCache.values().stream().flatMap(List::stream).toList();
+    }
+
 
     protected FinderModule(String name, String description, TargetType... types) {
         super(name, description, Category.RENDER);
@@ -149,12 +222,14 @@ public abstract class FinderModule extends Module {
     @Override
     public void onEnable() {
         timer = Integer.MAX_VALUE / 2;
+        clearBlockScan();
     }
 
     @Override
     public void onDisable() {
         targets = List.of();
         known.clear();
+        clearBlockScan();
     }
 
     @Override
@@ -163,14 +238,17 @@ public abstract class FinderModule extends Module {
             targets = List.of();
             known.clear();
             lastLevel = null;
+            clearBlockScan();
             return;
         }
         if (mc.level != lastLevel) {
             lastLevel = mc.level;
             targets = List.of();
             known.clear();
+            clearBlockScan();
             timer = Integer.MAX_VALUE / 2;
         }
+        scanOrdinaryBlocks(mc);
         if (++timer < scanInterval.getInt()) {
             return;
         }
@@ -265,7 +343,15 @@ public abstract class FinderModule extends Module {
     // ------------------------------------------------------------------ rendering
 
     public void render(Batch depth, Batch walls, Matrix4fc m, Vec3 cam, Vec3 look, Vec3 feet) {
-        List<Target> list = targets;
+        List<Target> entityTargets=targets, stateTargets=normalTargets;
+        // Keep cached state targets separate, then deduplicate against live entity targets.
+        List<Target> list=entityTargets;
+        if(!stateTargets.isEmpty()){
+            list=new ArrayList<>(entityTargets.size()+stateTargets.size());
+            Set<BlockPos> seen=new HashSet<>();
+            for(Target t:entityTargets)if(seen.add(t.pos()))list.add(t);
+            for(Target t:stateTargets)if(seen.add(t.pos()))list.add(t);
+        }
         if (list.isEmpty()) {
             return;
         }
@@ -291,6 +377,7 @@ public abstract class FinderModule extends Module {
             if (lastLevel == null || lastLevel.getChunkSource().getChunkNow(t.pos().getX() >> 4, t.pos().getZ() >> 4) == null) continue;
             BoolSetting toggle = typeToggle.get(t.type());
             if (toggle == null || !toggle.get()) continue;
+            if(t.type().usesBlockScan()&&TargetType.ofScanBlock(lastLevel.getBlockState(t.pos()))!=t.type())continue;
             AABB box = exactShape ? t.exact() : t.full();
             double cx = (box.minX + box.maxX) * 0.5;
             double cy = (box.minY + box.maxY) * 0.5;

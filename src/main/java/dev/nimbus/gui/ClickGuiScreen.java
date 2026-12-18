@@ -134,6 +134,11 @@ public class ClickGuiScreen extends Screen {
     // ------------------------------------------------------------------ render
 
     @Override
+    public void renderBackground(GuiGraphics g,int mouseX,int mouseY,float delta) {
+        // Nimbus owns its background; prevent a second vanilla background/blur pass.
+    }
+
+    @Override
     public void render(GuiGraphics g, int mx, int my, float partialTick) {
         long now = System.nanoTime();
         dt = Math.min(0.05f, (now - lastNanos) / 1.0e9f);
@@ -151,33 +156,39 @@ public class ClickGuiScreen extends Screen {
         int accent = ui.accentRgb();
         int accent2 = ui.accent2Rgb();
 
-        g.fill(0, 0, width, height, Draw.col(0x000000, 0.45f));
+        // Use Minecraft's actual menu blur, not a simulated texture or extra shader.
+        if(ui.blur.get())renderBlurredBackground(g);
+        g.nextStratum();
+        g.fill(0, 0, width, height, Draw.col(0x090F1B, 0.27f));
 
-        int ww = Math.min(630, width - 20);
+        int ww = Math.min(660, width - 22);
         int wh = Math.min(380, height - 20);
         int wx = (width - ww) / 2;
         int wy = (height - wh) / 2 + (int) ((1f - open) * 8);
-        int sideW = Math.min(128, Math.max(94, ww / 3));
-        int gap = 8;
+        int sideW = Math.min(150, Math.max(104, ww / 3));
+        int gap = 7;
 
-        // Distinct Nimbus panels: a sage-gray navigation rail and charcoal settings surface.
-        Draw.round(g, wx-2, wy-2, sideW+4, wh+4, radius+2, 0x000000, .30f);
-        Draw.round(g, wx, wy, sideW, wh, radius, Draw.SIDEBAR, winAlpha);
-        Draw.round(g, wx+sideW+gap, wy, ww-sideW-gap, wh, radius, Draw.BG, winAlpha);
-        Draw.bold(g, "NIMBUS", wx+12, wy+11, 0xFFFFFF, 1);
-        Draw.text(g, "UTILITY CLIENT", wx+12, wy+23, Draw.SUB, .9f);
-        Draw.rect(g, wx+10, wy+35, sideW-20, 1, Draw.OFF, .65f);
-        drawSidebar(g, wx, wy+41, sideW, wh-56, radius);
-        Draw.text(g, "v1.1.0", wx+12, wy+wh-12, Draw.SUB, .75f);
+        // Floating, translucent single-surface panel with a subtle light edge.
+        Draw.round(g,wx-3,wy-3,ww+6,wh+6,radius+3,0x05070B,.25f);
+        Draw.round(g,wx,wy,ww,wh,radius,0xC0D4F5,.16f);
+        Draw.round(g,wx+1,wy+1,ww-2,wh-2,Math.max(0,radius-1),Draw.BG,winAlpha);
+        Draw.round(g,wx+5,wy+5,sideW-7,wh-10,Math.max(3,radius-2),Draw.SIDEBAR,.45f);
+        Draw.rect(g,wx+sideW,wy+12,1,wh-24,0x9EB7DE,.18f);
+        g.nextStratum();
+        Draw.bold(g,"Nimbus",wx+15,wy+13,0xFFFFFF,1);
+        Draw.text(g,"CLIENT",wx+15,wy+26,Draw.SUB,.86f);
+        Draw.rect(g,wx+13,wy+39,sideW-26,1,0xC0D4F5,.14f);
+        drawSidebar(g,wx,wy+46,sideW,wh-62,radius);
+        Draw.text(g,"v1.2.0",wx+15,wy+wh-15,Draw.SUB,.85f);
 
-        int px=wx+sideW+gap+12;
-        int pw=ww-sideW-gap-24;
-        drawPane(g, px, wy+13, pw, wy+wh-10);
+        int px=wx+sideW+gap+13;
+        int pw=ww-sideW-gap-26;
+        drawPane(g,px,wy+15,pw,wy+wh-13);
         Draw.fade = 1;
     }
 
     private void drawSidebar(GuiGraphics g, int x, int y, int w, int h, int radius) {
-        int rowHeight = Math.max(11, Math.min(22, (h - 40) / ModuleManager.all().size()));
+        int rowHeight = Math.max(11, Math.min(24, (h - 40) / ModuleManager.all().size()));
         int cy = y + 1;
         for (Category category : Category.values()) {
             List<Module> modules = ModuleManager.in(category);
@@ -198,12 +209,12 @@ public class ClickGuiScreen extends Screen {
 
                 float bgA = Math.max(selA * 0.9f, hovA * 0.5f);
                 if (bgA > 0.01f) {
-                    Draw.round(g, rx, cy, rw, rh, 4, Draw.ROW_HOVER, bgA);
+                    Draw.round(g, rx, cy, rw, rh, 6, Draw.ROW_HOVER, bgA*.8f);
                 }
                 if (selA > 0.01f) {
                     Draw.round(g, rx, cy + 2, 2, rh-4, 1, accent(), selA);
                 }
-                Draw.text(g, Draw.clip(m.name,rw-21), rx+7, cy+(rh-8)/2, sel ? Draw.TEXT : 0xB8C4BB, 1f);
+                Draw.text(g, Draw.clip(m.name,rw-21), rx+7, cy+(rh-8)/2, sel ? Draw.TEXT : 0xB6C2D5, 1f);
 
                 if (m.toggleable) {
                     float on = anim(m, 3, m.isEnabled() ? 1f : 0f);
@@ -234,7 +245,7 @@ public class ClickGuiScreen extends Screen {
         Module m = selected;
 
         // module header
-        Draw.bold(g, m.name, px, py, Draw.TEXT, 1f);
+        Draw.bold(g, Draw.clip(m.name,pw-(m.toggleable?41:4)), px, py, Draw.TEXT, 1f);
         Draw.text(g, Draw.clip(m.description, pw - 50), px, py + 13, Draw.SUB, 1f);
         if (m.toggleable) {
             drawSwitch(g, m, 9, px + pw - 30, py + 3, m.isEnabled());
@@ -287,9 +298,9 @@ public class ClickGuiScreen extends Screen {
 
     private void drawSwitch(GuiGraphics g, Object owner, int id, int x, int y, boolean on) {
         float a = anim(owner, id, on ? 1f : 0f);
-        Draw.round(g, x, y, 26, 12, 6, Draw.lerp(Draw.OFF, 0xF4F9F5, a), 1f);
+        Draw.round(g, x, y, 26, 12, 6, Draw.lerp(Draw.OFF, 0xF4F8FF, a), 1f);
         int kx = x + 2 + Math.round(a * 14);
-        Draw.round(g, kx, y + 2, 8, 8, 4, Draw.lerp(0xA9B7AE, 0x17211C, a), 1f);
+        Draw.round(g, kx, y + 2, 8, 8, 4, Draw.lerp(0xA5B6D0, 0x162034, a), 1f);
     }
 
     // ------------------------------------------------------------------ setting rows
@@ -318,7 +329,7 @@ public class ClickGuiScreen extends Screen {
     private int drawBool(GuiGraphics g, BoolSetting s, int x, int y, int w) {
         int h = 26;
         rowBackground(g, s, x, y, w, h, hoverInView(x, y, w, h));
-        Draw.text(g, s.name, x + 10, y + 9, Draw.TEXT, 1f);
+        Draw.text(g, Draw.clip(s.name,w-55), x + 10, y + 9, Draw.TEXT, 1f);
         drawSwitch(g, s, 101, x + w - 36, y + 7, s.get());
         region(x, y, w, h, true, (cx, cy, b) -> s.toggle(), null);
         return h + 2;
@@ -327,8 +338,8 @@ public class ClickGuiScreen extends Screen {
     private int drawNumber(GuiGraphics g, NumberSetting s, int x, int y, int w) {
         int h = 38;
         rowBackground(g, s, x, y, w, h, hoverInView(x, y, w, h));
-        Draw.text(g, s.name, x + 10, y + 7, Draw.TEXT, 1f);
         String val = s.display();
+        Draw.text(g, Draw.clip(s.name,w-26-Draw.width(val)), x + 10, y + 7, Draw.TEXT, 1f);
         Draw.text(g, val, x + w - 10 - Draw.width(val), y + 7, Draw.SUB, 1f);
 
         int tx = x + 10;
@@ -337,7 +348,7 @@ public class ClickGuiScreen extends Screen {
         float frac = anim(s, 102, (float) s.fraction());
         Draw.round(g, tx, ty, tw, 4, 2, Draw.OFF, 0.9f);
         int fillW = Math.round(tw * frac);
-        Draw.round(g, tx, ty, fillW, 4, 2, 0xEAF4EE, 1f);
+        Draw.round(g, tx, ty, fillW, 4, 2, 0xDCE8FC, 1f);
         Draw.round(g, tx + Math.round(tw * frac) - 4, ty - 2, 8, 8, 4, 0xFFFFFF, 1f);
 
         region(x, y, w, h, true, (cx, cy, b) -> {
@@ -349,9 +360,9 @@ public class ClickGuiScreen extends Screen {
         int h=26;
         boolean expanded=openMode==s;
         rowBackground(g,s,x,y,w,h,hoverInView(x,y,w,h));
-        Draw.text(g,s.name,x+10,y+9,Draw.TEXT,1);
         int bw=Math.min(w/2,Math.max(64, Draw.width(s.getMode())+20));
         int bx=x+w-bw-6;
+        Draw.text(g,Draw.clip(s.name,w-bw-22),x+10,y+9,Draw.TEXT,1);
         Draw.round(g,bx,y+5,bw,16,6,Draw.OFF,.9f);
         Draw.text(g,Draw.clip(s.getMode(),bw-16),bx+5,y+9,Draw.TEXT,1);
         Draw.text(g,expanded?"-":"+",bx+bw-10,y+9,Draw.SUB,1);
@@ -359,7 +370,7 @@ public class ClickGuiScreen extends Screen {
         if(expanded){
             for(int i=0;i<s.modes.length;i++){
                 int yy=y+h+i*18;
-                Draw.round(g,bx,yy,bw,17,3,i==s.getIndex()?0x52665B:Draw.ROW_HOVER,1);
+                Draw.round(g,bx,yy,bw,17,3,i==s.getIndex()?0x425675:Draw.ROW_HOVER,1);
                 Draw.text(g,Draw.clip(s.modes[i],bw-10),bx+5,yy+4,Draw.TEXT,1);
                 final int index=i;
                 region(bx,yy,bw,18,true,(a,b,btn)->{s.setIndex(index);openMode=null;},null);
@@ -401,7 +412,7 @@ public class ClickGuiScreen extends Screen {
     }
 
     private void smallButton(GuiGraphics g,int x,int y,int w,int h,String label,Runnable action){
-        Draw.round(g,x,y,w,h,4,hoverInView(x,y,w,h)?0x52665B:Draw.OFF,1);
+        Draw.round(g,x,y,w,h,4,hoverInView(x,y,w,h)?0x425675:Draw.OFF,1);
         String txt=Draw.clip(label,w-6);
         Draw.text(g,txt,x+(w-Draw.width(txt))/2,y+(h-8)/2,Draw.TEXT,1);
         region(x,y,w,h,true,(a,b,btn)->{if(btn==0)action.run();},null);
@@ -420,7 +431,7 @@ public class ClickGuiScreen extends Screen {
         int h = baseH + extra;
 
         rowBackground(g, s, x, y, w, h, hoverInView(x, y, w, baseH));
-        Draw.text(g, s.name, x + 10, y + 9, Draw.TEXT, 1f);
+        Draw.text(g, Draw.clip(s.name,w-55), x + 10, y + 9, Draw.TEXT, 1f);
 
         int rgb = s.getRGB();
         Draw.round(g, x + w - 44, y + 6, 34, 14, 4, 0xFFFFFF, 0.25f);
