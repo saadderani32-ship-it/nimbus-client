@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "nimbus",
+  "version": "${version}",
+  "name": "Nimbus Client",
+  "description": "Client-side utility mod with a ClickGUI, Storage Finder and Spawner Finder.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.nimbus.NimbusClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

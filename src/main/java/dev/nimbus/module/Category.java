@@ -1,0 +1,12 @@
+package dev.nimbus.module;
+
+public enum Category {
+    RENDER("Render"),
+    CLIENT("Client");
+
+    public final String label;
+
+    Category(String label) {
+        this.label = label;
+    }
+}
