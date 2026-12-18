@@ -16,6 +16,18 @@ public abstract class Module {
     protected boolean enabled;
     /** Session-only modules can save settings without restoring active state. */
     public boolean persistEnabled = true;
+    public boolean localOnly = false;
+
+    protected void requireLocalWorld() {
+        localOnly = true;
+        persistEnabled = false;
+    }
+
+    public boolean isActive(Minecraft mc) {
+        return isEnabled() && (!localOnly || WorldScope.local(mc));
+    }
+
+    public String displayName() { return name; }
 
     private String currentGroup = "";
 
@@ -36,7 +48,7 @@ public abstract class Module {
     }
 
     public String id() {
-        return name.toLowerCase().replace(' ', '_');
+        return name.toLowerCase(java.util.Locale.ROOT).replace(' ', '_');
     }
 
     public boolean isEnabled() {
@@ -45,6 +57,12 @@ public abstract class Module {
 
     public void setEnabled(boolean value) {
         if (!toggleable || value == enabled) {
+            return;
+        }
+        if (value && localOnly && !WorldScope.local(Minecraft.getInstance())) {
+            var player = Minecraft.getInstance().player;
+            if (player != null) player.displayClientMessage(
+                net.minecraft.network.chat.Component.literal(displayName()+": host a local world to use this"),true);
             return;
         }
         enabled = value;

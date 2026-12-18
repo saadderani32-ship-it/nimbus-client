@@ -26,7 +26,12 @@ public class NimbusClient implements ClientModInitializer {
             ModuleManager.tick(mc);
         });
 
-        ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> Config.save());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+            Config.save();
+            for (var module:ModuleManager.all())
+                if(module instanceof dev.nimbus.module.BrightnessModule || module instanceof dev.nimbus.module.CustomCamera)
+                    module.setEnabled(false);
+        });
         LOGGER.info("Nimbus Client loaded");
     }
 }

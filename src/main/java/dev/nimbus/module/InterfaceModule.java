@@ -32,6 +32,8 @@ public class InterfaceModule extends Module {
         animSpeed = add(new NumberSetting("Animation Speed", 1.0, 0.5, 2.0, 0.1, "x"));
     }
 
+    @Override public String displayName() { return "Settings"; }
+
     private float hue() {
         if (rainbow.get()) {
             return (System.currentTimeMillis() % 8000L) / 8000f;

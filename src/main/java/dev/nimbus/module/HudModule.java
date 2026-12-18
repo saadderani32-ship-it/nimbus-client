@@ -16,7 +16,7 @@ public final class HudModule extends Module {
     public final ColorSetting logoColor, listColor;
     public final NumberSetting logoSize, listScale, opacity;
     public HudModule() {
-        super("HUD", "Nimbus logo and active module list.", Category.CLIENT);
+        super("HUD", "Nimbus logo and active module list.", Category.SETTINGS);
         INSTANCE = this;
         group("Logo");
         logo = add(new BoolSetting("Show Nimbus", true));
@@ -56,7 +56,7 @@ public final class HudModule extends Module {
         // Read the current module state each frame, rather than rely on menu or cached toggle state.
         List<String> names=ModuleManager.all().stream()
             .filter(m->m.toggleable&&m.isEnabled()&&(m!=this||showSelf.get()))
-            .map(m->m.name)
+            .map(Module::displayName)
             .sorted(Comparator.comparingInt((String name)->font.width(name)).reversed()).toList();
         if(names.isEmpty())names=List.of("No active modules");
         float scale=listScale.getF();

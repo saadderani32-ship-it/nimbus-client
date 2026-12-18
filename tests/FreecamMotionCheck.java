@@ -16,6 +16,11 @@ public final class FreecamMotionCheck {
         close(d.y(),-1.2,"sprint downward");
         d=FreecamMotion.step(45,0,0,0,40,true);
         close(d.x()+d.y()+d.z(),0,"idle");
-        System.out.println("8 Freecam movement checks passed");
+        var look = FreecamMotion.turn(0,0,600,600);
+        close(look.yaw(),90,"independent yaw");
+        close(look.pitch(),90,"pitch clamp");
+        look=FreecamMotion.turn(350,0,200,-1000);
+        close(look.yaw(),20,"wrapped yaw");close(look.pitch(),-90,"negative pitch clamp");
+        System.out.println("12 Freecam movement/look checks passed");
     }
 }

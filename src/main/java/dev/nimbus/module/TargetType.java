@@ -29,7 +29,10 @@ public enum TargetType {
     STICKY_PISTON("Sticky Pistons", 0x88DFA4, true),
     HOPPER("Hoppers", 0xAAAAAA, false),
     SPAWNER("Spawners", 0x33FF77, true),
-    TRIAL_SPAWNER("Trial Spawners", 0xFFE14D, true);
+    TRIAL_SPAWNER("Trial Spawners", 0xFFE14D, true),
+    NETHER_PORTAL("Nether Portals", 0xA963FF, true),
+    END_PORTAL("End Portals", 0x52E6D8, true),
+    END_GATEWAY("End Gateways", 0x77B5FF, true);
 
     public final String label;
     public final int defaultColor;
@@ -56,6 +59,9 @@ public enum TargetType {
         if (state.is(Blocks.LEVER)) return LEVER;
         if (state.is(Blocks.PISTON)) return PISTON;
         if (state.is(Blocks.STICKY_PISTON)) return STICKY_PISTON;
+        if (state.is(Blocks.NETHER_PORTAL)) return NETHER_PORTAL;
+        if (state.is(Blocks.END_PORTAL)) return END_PORTAL;
+        if (state.is(Blocks.END_GATEWAY)) return END_GATEWAY;
         return null;
     }
 

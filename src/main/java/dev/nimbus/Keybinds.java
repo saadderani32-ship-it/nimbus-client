@@ -89,7 +89,7 @@ public final class Keybinds {
                 module.toggle();
                 if (module.isEnabled() != previous) {
                     mc.player.displayClientMessage(Component.literal(
-                            module.name + ": " + (module.isEnabled() ? "ON" : "OFF")), true);
+                            module.displayName() + ": " + (module.isEnabled() ? "ON" : "OFF")), true);
                     Config.save();
                 }
             }

@@ -2,6 +2,7 @@ package dev.nimbus.module;
 
 /** Highlights chests, shulker boxes, droppers and other storage block entities. */
 public class StorageFinder extends FinderModule {
+    @Override public String displayName() { return "Storage ESP"; }
     public StorageFinder() {
         super("Storage Finder",
                 "Block ESP: storage, droppers, dispensers, levers, pistons and more.",

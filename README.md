@@ -1,4 +1,4 @@
-# Nimbus Client v1.4.0 (test build source)
+# Nimbus Client v1.5.0 (test build source)
 
 Fabric for Minecraft Java **1.21.11** / Java 21. The previous Nimbus settings in `config/nimbus.json` remain supported. The enabled module list, glass opacity and kelp threshold controls use updated names/defaults so old restrictive settings do not hide these changes.
 
@@ -6,9 +6,27 @@ Fabric for Minecraft Java **1.21.11** / Java 21. The previous Nimbus settings in
 
 This is the source project, **not a compiled mod**. It is ready to try with the existing GitHub Actions workflow. Extract the ZIP, upload its contents to the root of the existing `nimbus-client` repository (including `src` and `build.gradle` / `gradle.properties`), and replace the matching files. Keep the existing `.github/workflows/build.yml`, or upload the one included here if missing.
 
-After committing, open **Actions → build → latest run → Artifacts → nimbus-client**. Extract that artifact and put the compiled `nimbus-client-1.4.0.jar` (not a sources JAR or the ZIP) in Minecraft's mods folder, replacing any older Nimbus jar. Launch with Fabric Loader 0.18.4 and Fabric API 0.141.3+1.21.11.
+After committing, open **Actions → build → latest run → Artifacts → nimbus-client**. Extract that artifact and put the compiled `nimbus-client-1.5.0.jar` (not a sources JAR or the ZIP) in Minecraft's mods folder, replacing any older Nimbus jar. Launch with Fabric Loader 0.18.4 and Fabric API 0.141.3+1.21.11.
 
 Right Shift opens/closes the GUI by default. Click a module's name to select it, right-click the name or click the status dot to toggle it. Click the key button beside each module to assign a keyboard hotkey. Right-click the key button to clear it. The Settings tab contains the Menu Hotkey and the existing glass/theme controls. All bindings use Minecraft's Controls and persist in options.txt; settings auto-save on menu close.
+
+## v1.5.0 changes
+
+### Freecam (updated)
+
+The independent camera can travel through solid blocks without moving the physical player. The renderer is asked to use spectator-style terrain visibility when the camera is in blocks; mouse look now controls the camera rather than rotating the physical player. Adjustable 1–40 blocks/sec speed, configured movement keys, jump/sneak up/down, sprint boost, and gravity on the body are retained. Turn Freecam off to mine or interact. This is a detached camera, not a switch to spectator gamemode. Only already-loaded world data can render.
+
+**World authorization:** world-inspection features (including prior finder and player ESP modules, the new ESP/radar and Freecam/No Fog/fast-break options) only activate while this Minecraft instance hosts the world, including local single-player and a LAN world hosted by you. They automatically deactivate on world exit or death and are session-only; settings are still saved. The GUI explicitly identifies the local-world restriction. This version does not add authorization for separately hosted multiplayer servers; that needs a server-specific integration. Normal self HUD, settings, camera FOV, region map and skin options retain their usual scope. This supersedes the narrower single-player rule described under v1.4.
+
+### Menu and modules
+
+- Five categories: Base Finder, Render, Player, Camera & Utilities, Settings; clickable category tabs and live case-insensitive search by module name/description. Nimbus keeps its own glass theme. Individual module hotkeys, descriptions and animated switches remain.
+- Storage ESP (formerly Storage Finder) and Spawner ESP retain their original config IDs. Chest ESP, Shulker ESP, Block ESP, Portal ESP have individual target toggles, colors, outlines and tracers; avoid enabling overlapping finder targets simultaneously to limit duplicate draws. Sus Chunk Finder is retained.
+- Base Waypoints saves manually marked XYZ positions separately in the current locally hosted world's nimbus-waypoints.json, separated by dimension; shows nearest markers, directions and distance. Coordinate HUD shows position/dimension.
+- Entity ESP, Item ESP, Tracers, Nametags and Distance Display have range, marker cap, color and opacity. Nametags and distances use ordinary player line of sight, and render modules are gated to the local host. No server data requests.
+- Player Radar is a north-up display of nearby loaded players in the local host's world. Armor HUD and Equipment Display show your own equipment and durability. Direction Indicators shows camera heading and pitch.
+- Fullbright sets the maximum **vanilla brightness** while active (not a custom lightmap). No Fog uses the visual no-fog mode. Custom Camera changes the vanilla FOV. Fast Break only reduces the Creative mode block-break delay in locally hosted worlds; no survival mining speed bypass.
+- Config Manager has three slots for module settings and permitted persistent state. Session-only inspection modules must be manually enabled after loading or joining a new world. Keybinds continue to use Minecraft's options.txt, independently of presets.
 
 ## v1.4.0 changes
 
@@ -45,9 +63,9 @@ Storage Finder and Spawner Finder retain their settings. The rendering patch use
 
 ## Testing status
 
-The JDK syntax parser accepted all Java sources; all mod resource JSON parses; 16 standalone chunk-heuristic/region-grid checks and 8 Freecam motion math checks passed (see tests/). Full Gradle compilation and Minecraft runtime validation are still required: Gradle and dependencies are unavailable in the packaging environment. In-game camera positioning, movement, rendering, keybind event handling, projection and tracer behavior have not been validated.
+The JDK syntax parser accepted all 53 Java sources; all mod resource JSON parses; 16 standalone chunk-heuristic/region-grid checks and 12 Freecam movement/look math checks passed (see tests/). Full Gradle compilation and Minecraft runtime validation are still required: Gradle and dependencies are unavailable in the packaging environment. In-game camera positioning, movement, rendering, keybind event handling, projection and tracer behavior have not been validated.
 
-New v1.4.0 test in a private single-player world: rebind the menu, close and reopen with the new key, assign and clear a module key, reject a duplicate key, restart and verify both settings persist. Enable Freecam while airborne, verify the physical player falls while the camera moves, test all movement keys and speed slider, verify interaction stops during Freecam, then disable it and resume normal controls. Check automatic deactivation on death or world exit and verify it cannot enable when connected remotely.
+New v1.5.0 test in a local single-player or hosted LAN world: rebind the menu, close and reopen with the new key, assign and clear a module key, reject a duplicate key, restart and verify both settings persist. Enable Freecam while airborne, verify the physical player falls while the camera moves, test all movement keys and speed slider, verify interaction stops during Freecam, then disable it and resume normal controls. Check that camera mouse look does not turn the player, aim through solid ground and emerge into another air pocket, verify terrain visibility, check automatic deactivation on death or world exit and verify it cannot enable when connected remotely. Test category tabs, search, new module keybinds, waypoint save/reload, preset save/load and new HUDs; Fast Break only in Creative.
 
 Prior-feature test in your own world: open the GUI, toggle HUD/Region Map, move across a region border, import two skins and test rotation, place test storage blocks/spawners, enable their tracers, place a single tall kelp column spanning a section boundary, test a 6x6x3 dugout below Y=0, check lever and piston highlighting, place containers at high and low Y within the same loaded chunk range, test storage section labels and counts, test the new Player ESP with a consenting player in a private world, verify menu blur, change worlds, disable modules and restart. Only use finder functionality in worlds/servers where it is allowed.
 

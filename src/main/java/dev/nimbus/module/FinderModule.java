@@ -151,7 +151,8 @@ public abstract class FinderModule extends Module {
 
 
     protected FinderModule(String name, String description, TargetType... types) {
-        super(name, description, Category.RENDER);
+        super(name, description, Category.BASE);
+        requireLocalWorld();
 
         group("Targets");
         for (TargetType t : types) {

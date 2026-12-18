@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Private single-player inspection camera. Only the rendered viewpoint moves;
+ * Locally hosted inspection camera. Only the rendered viewpoint moves;
  * the actual player's position, velocity, abilities, and gravity are untouched.
  */
 public final class Freecam extends Module {
@@ -18,25 +18,24 @@ public final class Freecam extends Module {
     private ClientLevel world;
     private LocalPlayer player;
     private Vec3 previous, position;
+    private float yaw,pitch;
 
     public Freecam() {
-        super("Freecam", "Independent camera in private single-player worlds.", Category.CLIENT);
+        super("Freecam", "Independent inspection camera in locally hosted worlds.", Category.CAMERA);
         INSTANCE = this;
-        persistEnabled = false;
+        requireLocalWorld();
         group("Camera");
         speed = add(new NumberSetting("Flight Speed", 12, 1, 40, 1, " blocks/s"));
     }
 
     private static boolean permitted(Minecraft mc) {
-        return mc.player != null && mc.level != null && mc.getSingleplayerServer() != null
-                && !mc.getSingleplayerServer().isPublished()
-                && mc.player.isAlive();
+        return WorldScope.local(mc);
     }
 
     @Override public void setEnabled(boolean value) {
         if (value && !permitted(Minecraft.getInstance())) {
             var p = Minecraft.getInstance().player;
-            if (p != null) p.displayClientMessage(Component.literal("Freecam: private single-player only"), true);
+            if (p != null) p.displayClientMessage(Component.literal("Freecam: local world host only"), true);
             return;
         }
         super.setEnabled(value);
@@ -47,6 +46,7 @@ public final class Freecam extends Module {
         world = mc.level;
         player = mc.player;
         previous = position = player.getEyePosition();
+        yaw=player.getYRot(); pitch=player.getXRot();
     }
 
     @Override public void onDisable() {
@@ -70,9 +70,17 @@ public final class Freecam extends Module {
         double forward = (keys.forward() ? 1 : 0) - (keys.backward() ? 1 : 0);
         double side = (keys.left() ? 1 : 0) - (keys.right() ? 1 : 0);
         double up = (keys.jump() ? 1 : 0) - (keys.shift() ? 1 : 0);
-        var delta = FreecamMotion.step(mc.player.getYRot(), forward, side, up, f.speed.get(), keys.sprint());
+        var delta = FreecamMotion.step(f.yaw, forward, side, up, f.speed.get(), keys.sprint());
         f.position = f.position.add(delta.x(),delta.y(),delta.z());
     }
+
+    public void turnCamera(double dx,double dy) {
+        var rotation=FreecamMotion.turn(yaw,pitch,dx,dy);
+        yaw=rotation.yaw();pitch=rotation.pitch();
+    }
+
+    public float cameraYaw(){return yaw;}
+    public float cameraPitch(){return pitch;}
 
     public Vec3 cameraPosition(float partialTick) {
         return previous.lerp(position, Math.max(0, Math.min(1, partialTick)));

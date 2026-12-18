@@ -3,6 +3,9 @@ package dev.nimbus.gui;
 import java.util.ArrayList;
 import java.nio.file.Path;
 import dev.nimbus.module.SkinChanger;
+import dev.nimbus.module.ConfigManager;
+import dev.nimbus.module.Waypoints;
+import net.minecraft.client.input.CharacterEvent;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,6 +71,9 @@ public class ClickGuiScreen extends Screen {
     private final List<Region> regions = new ArrayList<>();
     private Region activeDrag;
     private Module selected;
+    private Category categoryFilter;
+    private String search="";
+    private boolean searchEditing;
     private KeyMapping capturingKey;
     private String keyHint = "";
     private ColorSetting openColor;
@@ -173,7 +179,7 @@ public class ClickGuiScreen extends Screen {
         int wh = Math.min(380, height - 20);
         int wx = (width - ww) / 2;
         int wy = (height - wh) / 2 + (int) ((1f - open) * 8);
-        int sideW = Math.min(178, Math.max(110, ww / 3));
+        int sideW = Math.min(198, Math.max(130, ww / 3));
         int gap = 7;
 
         // Floating, translucent single-surface panel with a subtle light edge.
@@ -186,8 +192,9 @@ public class ClickGuiScreen extends Screen {
         Draw.bold(g,"Nimbus",wx+15,wy+13,0xFFFFFF,1);
         Draw.text(g,"CLIENT",wx+15,wy+26,Draw.SUB,.86f);
         Draw.rect(g,wx+13,wy+39,sideW-26,1,0xC0D4F5,.14f);
-        drawSidebar(g,wx,wy+46,sideW,wh-62,radius);
-        Draw.text(g,"v1.4.0",wx+15,wy+wh-15,Draw.SUB,.85f);
+        int listY=drawNavigation(g,wx,wy+46,sideW);
+        drawSidebar(g,wx,listY,sideW,Math.max(0,wy+wh-19-listY),radius);
+        Draw.text(g,"v1.5.0",wx+15,wy+wh-15,Draw.SUB,.85f);
 
         int px=wx+sideW+gap+13;
         int pw=ww-sideW-gap-26;
@@ -200,27 +207,65 @@ public class ClickGuiScreen extends Screen {
         if(bottom>top)region(x,top,w,bottom-top,false,click,null);
     }
 
+    private List<Module> visibleModules() {
+        String q=search.strip().toLowerCase(java.util.Locale.ROOT);
+        return ModuleManager.all().stream().filter(m->(categoryFilter==null||m.category==categoryFilter)
+                &&(q.isEmpty()||(m.displayName()+" "+m.name+" "+m.description+" "+m.category.label).toLowerCase(java.util.Locale.ROOT).contains(q))).toList();
+    }
+
+    private void refreshFilter(){
+        sidebarScroll=0;
+        List<Module> visible=visibleModules();
+        if(!visible.isEmpty()&&!visible.contains(selected))select(visible.getFirst());
+    }
+
+    private int drawNavigation(GuiGraphics g,int x,int y,int w){
+        int rx=x+10,rw=w-20;
+        Draw.round(g,rx,y,rw,17,4,searchEditing?0x425675:Draw.ROW,.95f);
+        String displayed=search.isEmpty()&&!searchEditing?"Search modules":search+(searchEditing?"|":"");
+        Draw.text(g,Draw.clip(displayed,rw-21),rx+6,y+5,search.isEmpty()&&!searchEditing?Draw.SUB:Draw.TEXT,1);
+        Draw.text(g,"x",rx+rw-10,y+5,Draw.SUB,1);
+        region(rx,y,rw-15,17,false,(a,b,btn)->{if(btn==0){searchEditing=true;capturingKey=null;}},null);
+        region(rx+rw-15,y,15,17,false,(a,b,btn)->{search="";searchEditing=false;refreshFilter();},null);
+        int cy=y+21;
+        Category[] cats=Category.values();
+        int bw=(rw-4)/3;
+        for(int i=0;i<=cats.length;i++){
+            final Category c=i==0?null:cats[i-1];
+            String label=c==null?"All":c.shortLabel;
+            int bx=rx+(i%3)*(bw+2),by=cy+(i/3)*17;
+            boolean active=categoryFilter==c;
+            Draw.round(g,bx,by,bw,15,4,active?accent():Draw.OFF,active?.95f:.8f);
+            String clipped=Draw.clip(label,bw-4);
+            Draw.text(g,clipped,bx+(bw-Draw.width(clipped))/2,by+4,active?Draw.BG:Draw.TEXT,1);
+            region(bx,by,bw,15,false,(a,b,btn)->{categoryFilter=c;searchEditing=false;refreshFilter();},null);
+        }
+        return cy+37;
+    }
+
     private void drawSidebar(GuiGraphics g, int x, int y, int w, int h, int radius) {
         sidebarTop = y;
         sidebarBottom = y + Math.max(0,h);
         sidebarLeft = x;
         sidebarRight = x + w;
-        int rowHeight = Math.max(13, Math.min(24, (h - 40) / ModuleManager.all().size() - 1));
-        // Two category captions, three gaps, nine module rows.
-        int contentHeight=1+24+15+ModuleManager.all().size()*(rowHeight+1);
+        if(h<=0)return;
+        List<Module> visible=visibleModules();
+        if(visible.isEmpty()){
+            Draw.text(g,"No matching modules",x+12,y+4,Draw.SUB,1);
+            return;
+        }
+        int rowHeight=20;
+        int groups=(int)visible.stream().map(m->m.category).distinct().count();
+        int contentHeight=1+groups*17+visible.size()*(rowHeight+1);
         sidebarMaxScroll=Math.max(0,contentHeight-h);
         sidebarScroll=Math.max(0,Math.min(sidebarMaxScroll,sidebarScroll));
         g.enableScissor(x+5,sidebarTop,x+w-5,sidebarBottom);
         int cy = y + 1 - sidebarScroll;
         for (Category category : Category.values()) {
-            List<Module> modules = ModuleManager.in(category);
-            if (modules.isEmpty()) {
-                continue;
-            }
-            if (category != Category.SETTINGS) {
-                Draw.text(g, category.label.toUpperCase(), x + 12, cy, Draw.SUB, 0.9f);
-                cy += 12;
-            }
+            List<Module> modules = visible.stream().filter(m->m.category==category).toList();
+            if(modules.isEmpty())continue;
+            Draw.text(g, category.label.toUpperCase(), x + 12, cy, Draw.SUB, 0.9f);
+            cy += 12;
 
             for (Module m : modules) {
                 int rx = x + 10;
@@ -238,7 +283,7 @@ public class ClickGuiScreen extends Screen {
                 if (selA > 0.01f) {
                     Draw.round(g, rx, cy + 2, 2, rh-4, 1, accent(), selA);
                 }
-                String name = m instanceof InterfaceModule ? "Settings" : m.name;
+                String name = m.displayName();
                 KeyMapping binding = Keybinds.forModule(m);
                 int buttonWidth = 28;
                 int bx = rx + rw - buttonWidth - 18;
@@ -305,6 +350,7 @@ public class ClickGuiScreen extends Screen {
     }
 
     private void beginCapture(KeyMapping binding) {
+        searchEditing=false;
         capturingKey = binding;
         keyHint = "";
         scroll = scrollTarget = 0;
@@ -340,8 +386,9 @@ public class ClickGuiScreen extends Screen {
         Module m = selected;
 
         // module header
-        Draw.bold(g, Draw.clip(m instanceof InterfaceModule ? "Settings" : m.name,pw-(m.toggleable?41:4)), px, py, Draw.TEXT, 1f);
-        Draw.text(g, Draw.clip(m.description, pw - 50), px, py + 13, Draw.SUB, 1f);
+        Draw.bold(g, Draw.clip(m.displayName(),pw-(m.toggleable?41:4)), px, py, Draw.TEXT, 1f);
+        boolean locked=m.localOnly&&!dev.nimbus.module.WorldScope.local(net.minecraft.client.Minecraft.getInstance());
+        Draw.text(g, Draw.clip(locked?"Local world host only":m.description, pw - 50), px, py + 13, locked?0xF2B776:Draw.SUB, 1f);
         if (m.toggleable) {
             drawSwitch(g, m, 9, px + pw - 30, py + 3, m.isEnabled());
             region(px + pw - 34, py - 2, 34, 22, false, (cx, cy, b) -> m.toggle(), null);
@@ -363,6 +410,8 @@ public class ClickGuiScreen extends Screen {
         if (m instanceof InterfaceModule) cy += drawBinding(g,px,cy,rowW,Keybinds.menu(),true);
         else if (m.toggleable) cy += drawBinding(g,px,cy,rowW,Keybinds.forModule(m),false);
         if (m instanceof SkinChanger skin) cy += drawSkinLibrary(g,skin,px,cy,rowW);
+        if (m instanceof Waypoints waypoints) cy += drawWaypointControls(g,waypoints,px,cy,rowW);
+        if (m instanceof ConfigManager config) cy += drawConfigControls(g,config,px,cy,rowW);
         for (Setting s : m.settings) {
             if (!s.isVisible()) {
                 continue;
@@ -477,6 +526,22 @@ public class ClickGuiScreen extends Screen {
         return h+2;
     }
 
+    private int drawWaypointControls(GuiGraphics g, Waypoints wpt,int x,int y,int w){
+        int bw=(w-14)/2;
+        smallButton(g,x+3,y+3,bw,18,"Mark current XYZ",wpt::mark);
+        smallButton(g,x+7+bw,y+3,bw,18,"Remove nearest",wpt::removeNearest);
+        Draw.text(g,Draw.clip(wpt.status(),w-8),x+4,y+26,Draw.SUB,1);
+        return 40;
+    }
+
+    private int drawConfigControls(GuiGraphics g,ConfigManager cm,int x,int y,int w){
+        int bw=(w-14)/2;
+        smallButton(g,x+3,y+3,bw,18,"Save selected slot",cm::saveSelected);
+        smallButton(g,x+7+bw,y+3,bw,18,"Load selected slot",cm::loadSelected);
+        Draw.text(g,Draw.clip(cm.status,w-8),x+4,y+26,Draw.SUB,1);
+        return 40;
+    }
+
     private int drawSkinLibrary(GuiGraphics g,SkinChanger skin,int x,int y,int w){
         skin.ensureLibrary();
         Draw.text(g,"SKIN LIBRARY",x+4,y+6,accent(),1);
@@ -589,6 +654,7 @@ public class ClickGuiScreen extends Screen {
         double mx = event.x();
         double my = event.y();
         int button = event.button();
+        searchEditing=false;
 
         for (int i = regions.size() - 1; i >= 0; i--) {
             Region r = regions.get(i);
@@ -636,7 +702,28 @@ public class ClickGuiScreen extends Screen {
     }
 
     @Override
+    public boolean charTyped(CharacterEvent event){
+        if(searchEditing){
+            if(event.isAllowedChatCharacter()&&search.length()<64){
+                search+=event.codepointAsString();
+                refreshFilter();
+            }
+            return true;
+        }
+        return super.charTyped(event);
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
+        if(searchEditing){
+            if(event.key()==InputConstants.KEY_ESCAPE||event.key()==InputConstants.KEY_RETURN){
+                searchEditing=false;
+            }else if(event.key()==InputConstants.KEY_BACKSPACE&&!search.isEmpty()){
+                search=search.substring(0,search.offsetByCodePoints(search.length(),-1));
+                refreshFilter();
+            }
+            return true;
+        }
         if (capturingKey != null) {
             if (event.key() == InputConstants.KEY_ESCAPE) {
                 capturingKey = null;

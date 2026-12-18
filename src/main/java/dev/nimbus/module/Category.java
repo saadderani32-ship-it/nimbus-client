@@ -1,14 +1,14 @@
 package dev.nimbus.module;
 
 public enum Category {
-    RENDER("Finders"),
-    CLIENT("Client"),
-    SETTINGS("Settings");
+    BASE("Base Finder","Base"),
+    RENDER("Render","Render"),
+    PLAYER("Player","Player"),
+    CAMERA("Camera & Utilities","Camera"),
+    SETTINGS("Settings","Settings");
 
-    public final String label;
-
-    Category(String label) {
-        this.label = label;
+    public final String label, shortLabel;
+    Category(String label,String shortLabel) {
+        this.label=label; this.shortLabel=shortLabel;
     }
 }
-

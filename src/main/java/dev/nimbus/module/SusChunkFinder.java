@@ -42,8 +42,9 @@ public final class SusChunkFinder extends Module {
     private long serial;
 
     public SusChunkFinder(){
-        super("Sus Chunk Finder","Highlights suspicious chunk sections and reports storage counts.",Category.RENDER);
+        super("Sus Chunk Finder","Highlights suspicious chunk sections and reports storage counts.",Category.BASE);
         INSTANCE=this;
+        requireLocalWorld();
         group("Storage");
         storage=add(new BoolSetting("Storage Detection",true));
         storageMinimum=add(new NumberSetting("Minimum Storage Blocks",1,1,128,1,""));

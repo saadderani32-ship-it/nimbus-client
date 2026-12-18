@@ -15,8 +15,9 @@ public final class PlayerEsp extends Module {
     public final ModeSetting outlineStyle,tracerOrigin;
     public final NumberSetting range,outlineWidth,outlineOpacity,fillOpacity,tracerWidth,tracerOpacity;
     public PlayerEsp(){
-        super("Player ESP","Draws outlines around nearby loaded players, with optional tracers.",Category.RENDER);
+        super("Player ESP","Draws outlines around nearby loaded players, with optional tracers.",Category.PLAYER);
         INSTANCE=this;
+        requireLocalWorld();
         group("Outline");
         color=add(new ColorSetting("Outline Color",0x66E4FF));
         outlineStyle=add(new ModeSetting("Outline Style","Box","Box","Corners"));

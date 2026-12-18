@@ -31,7 +31,7 @@ public final class SkinChanger extends Module {
     private long nextSwitch;
     private String status="Drop 64 x 64 PNG skins here";
     public SkinChanger(){
-        super("Skin Changer","Import local PNG skins and rotate them automatically.",Category.CLIENT);
+        super("Skin Changer","Import local PNG skins and rotate them automatically.",Category.PLAYER);
         INSTANCE=this;
         group("Rotation");
         mode=add(new ModeSetting("Mode","Random","Single","Sequential","Random"));

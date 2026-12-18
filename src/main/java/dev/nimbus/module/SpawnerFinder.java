@@ -13,6 +13,7 @@ public class SpawnerFinder extends FinderModule {
     public BoolSetting chatAlerts;
     public BoolSetting showCoords;
 
+    @Override public String displayName() { return "Spawner ESP"; }
     public SpawnerFinder() {
         super("Spawner Finder",
                 "Highlights spawners and trial spawners.",

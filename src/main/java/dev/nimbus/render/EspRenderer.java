@@ -5,6 +5,7 @@ import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import dev.nimbus.module.FinderModule;
+import dev.nimbus.module.EntityVisuals;
 import dev.nimbus.module.ModuleManager;
 import dev.nimbus.module.PlayerEsp;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -39,12 +40,13 @@ public final class EspRenderer {
 
         boolean any = false;
         for (FinderModule m : ModuleManager.finders()) {
-            if (m.isEnabled()) {
+            if (m.isActive(mc)) {
                 any = true;
                 break;
             }
         }
-        if (!any && !dev.nimbus.module.SusChunkFinder.INSTANCE.isEnabled() && !PlayerEsp.INSTANCE.isEnabled()) {
+        boolean extra = ModuleManager.all().stream().anyMatch(m->m instanceof EntityVisuals e && !e.isLabel() && e.isActive(mc));
+        if (!any && !extra && !dev.nimbus.module.SusChunkFinder.INSTANCE.isActive(mc) && !PlayerEsp.INSTANCE.isActive(mc)) {
             return;
         }
 
@@ -63,15 +65,16 @@ public final class EspRenderer {
         Matrix4f pose = matrices.last().pose();
 
         for (FinderModule m : ModuleManager.finders()) {
-            if (m.isEnabled()) {
+            if (m.isActive(mc)) {
                 m.render(DEPTH, WALLS, pose, cam, look, feet);
             }
         }
 
-        if (dev.nimbus.module.SusChunkFinder.INSTANCE.isEnabled()) {
+        if (dev.nimbus.module.SusChunkFinder.INSTANCE.isActive(mc)) {
             dev.nimbus.module.SusChunkFinder.INSTANCE.render(DEPTH, WALLS, pose, cam);
         }
-        if(PlayerEsp.INSTANCE.isEnabled())PlayerEsp.INSTANCE.render(mc,DEPTH,WALLS,pose,cam,look,feet,partial);
+        if(PlayerEsp.INSTANCE.isActive(mc))PlayerEsp.INSTANCE.render(mc,DEPTH,WALLS,pose,cam,look,feet,partial);
+        for(var module:ModuleManager.all())if(module instanceof EntityVisuals e)e.render(mc,DEPTH,WALLS,pose,cam,look,partial);
         matrices.popPose();
 
         DEPTH.flush(mc);

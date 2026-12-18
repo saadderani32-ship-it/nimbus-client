@@ -24,7 +24,7 @@ public abstract class FreecamCameraMixin {
         Minecraft mc = Minecraft.getInstance();
         if (!Freecam.active(mc) || entity != mc.player) return;
         setPosition(Freecam.INSTANCE.cameraPosition(partialTick));
-        setRotation(mc.player.getYRot(), mc.player.getXRot());
+        setRotation(Freecam.INSTANCE.cameraYaw(), Freecam.INSTANCE.cameraPitch());
         detached = true;
     }
 }

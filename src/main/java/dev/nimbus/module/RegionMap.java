@@ -22,7 +22,7 @@ public final class RegionMap extends Module {
     private final Map<Integer,String> regionNames = new HashMap<>();
 
     public RegionMap() {
-        super("Region Map", "Top-left 9 x 9 shard map and coordinate border alerts.", Category.CLIENT);
+        super("Region Map", "Top-left 9 x 9 shard map and coordinate border alerts.", Category.BASE);
         INSTANCE = this;
         group("Map");
         mapSize = add(new NumberSetting("Map Size", 135, 90, 225, 9, " px"));

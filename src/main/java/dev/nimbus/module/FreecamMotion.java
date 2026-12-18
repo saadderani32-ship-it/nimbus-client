@@ -4,6 +4,10 @@ package dev.nimbus.module;
 public final class FreecamMotion {
     private FreecamMotion() {}
     public record Delta(double x,double y,double z) {}
+    public record Look(float yaw,float pitch) {}
+    public static Look turn(float yaw,float pitch,double dx,double dy){
+        return new Look((float)((yaw+dx*.15)%360),(float)Math.max(-90,Math.min(90,pitch+dy*.15)));
+    }
     public static Delta step(double yawDegrees, double forward, double side, double up,
                              double blocksPerSecond, boolean sprint) {
         double radians = Math.toRadians(yawDegrees);
