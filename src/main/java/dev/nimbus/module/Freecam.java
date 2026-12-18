@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Locally hosted inspection camera. Only the rendered viewpoint moves;
+ * Detached camera that works in single-player and on servers. Only the rendered viewpoint moves;
  * the actual player's position, velocity, abilities, and gravity are untouched.
  */
 public final class Freecam extends Module {
@@ -21,21 +21,21 @@ public final class Freecam extends Module {
     private float yaw,pitch;
 
     public Freecam() {
-        super("Freecam", "Independent inspection camera in locally hosted worlds.", Category.CAMERA);
+        super("Freecam", "Independent camera that detaches your view from your player. Works in any world or server.", Category.CAMERA);
         INSTANCE = this;
-        requireLocalWorld();
+        persistEnabled = false; // never auto-start after a restart
         group("Camera");
         speed = add(new NumberSetting("Flight Speed", 12, 1, 40, 1, " blocks/s"));
     }
 
     private static boolean permitted(Minecraft mc) {
-        return WorldScope.local(mc);
+        return mc != null && mc.level != null && mc.player != null && mc.player.isAlive();
     }
 
     @Override public void setEnabled(boolean value) {
         if (value && !permitted(Minecraft.getInstance())) {
             var p = Minecraft.getInstance().player;
-            if (p != null) p.displayClientMessage(Component.literal("Freecam: local world host only"), true);
+            if (p != null) p.displayClientMessage(Component.literal("Freecam: join a world first"), true);
             return;
         }
         super.setEnabled(value);

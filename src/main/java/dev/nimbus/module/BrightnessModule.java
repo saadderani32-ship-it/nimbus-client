@@ -6,7 +6,6 @@ public final class BrightnessModule extends Module {
     private Double original;
     public BrightnessModule(){
         super("Fullbright","Set vanilla brightness to maximum; does not change world light.",Category.RENDER);
-        requireLocalWorld();
     }
     @Override public void onTick(Minecraft mc){
         if(original==null)original=mc.options.gamma().get();

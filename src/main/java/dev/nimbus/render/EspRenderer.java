@@ -46,7 +46,8 @@ public final class EspRenderer {
             }
         }
         boolean extra = ModuleManager.all().stream().anyMatch(m->m instanceof EntityVisuals e && !e.isLabel() && e.isActive(mc));
-        if (!any && !extra && !dev.nimbus.module.SusChunkFinder.INSTANCE.isActive(mc) && !PlayerEsp.INSTANCE.isActive(mc)) {
+        if (!any && !extra && !dev.nimbus.module.SusChunkFinder.INSTANCE.isActive(mc)
+                && !dev.nimbus.module.StashFinder.INSTANCE.isActive(mc) && !PlayerEsp.INSTANCE.isActive(mc)) {
             return;
         }
 
@@ -72,6 +73,9 @@ public final class EspRenderer {
 
         if (dev.nimbus.module.SusChunkFinder.INSTANCE.isActive(mc)) {
             dev.nimbus.module.SusChunkFinder.INSTANCE.render(DEPTH, WALLS, pose, cam);
+        }
+        if (dev.nimbus.module.StashFinder.INSTANCE.isActive(mc)) {
+            dev.nimbus.module.StashFinder.INSTANCE.render(DEPTH, WALLS, pose, cam);
         }
         if(PlayerEsp.INSTANCE.isActive(mc))PlayerEsp.INSTANCE.render(mc,DEPTH,WALLS,pose,cam,look,feet,partial);
         for(var module:ModuleManager.all())if(module instanceof EntityVisuals e)e.render(mc,DEPTH,WALLS,pose,cam,look,partial);

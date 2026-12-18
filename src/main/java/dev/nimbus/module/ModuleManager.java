@@ -16,6 +16,7 @@ public final class ModuleManager {
         register(new StorageFinder());
         register(new SpawnerFinder());
         register(new SusChunkFinder());
+        register(new StashFinder());
         register(new TargetFinder("Chest ESP","Highlights chest blocks.",TargetType.CHEST,TargetType.TRAPPED_CHEST,TargetType.ENDER_CHEST));
         register(new TargetFinder("Shulker ESP","Highlights placed shulker boxes.",TargetType.SHULKER));
         register(new TargetFinder("Block ESP","Highlights selected utility blocks.",TargetType.LEVER,TargetType.PISTON,TargetType.STICKY_PISTON,TargetType.DROPPER,TargetType.DISPENSER,TargetType.HOPPER));

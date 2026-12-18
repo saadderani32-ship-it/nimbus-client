@@ -4,7 +4,7 @@ public enum Category {
     BASE("Base Finder","Base"),
     RENDER("Render","Render"),
     PLAYER("Player","Player"),
-    CAMERA("Camera & Utilities","Camera"),
+    CAMERA("Exploits","Exploits"),
     SETTINGS("Settings","Settings");
 
     public final String label, shortLabel;
