@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.nimbus.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "LocalSkinMixin",
+    "FreecamInputMixin",
+    "FreecamCameraMixin",
+    "FreecamInteractionMixin",
+    "FreecamTerrainMixin",
+    "NoFogMixin",
+    "CreativeBreakMixin",
+    "FreecamLookMixin",
+    "LoadingOverlayMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

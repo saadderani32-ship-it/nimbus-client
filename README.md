@@ -12,6 +12,9 @@ Right Shift opens/closes the GUI by default. Click a module's name to select it,
 
 ## v1.5.0 changes
 
+### Custom loading screen (new)
+- Replaces the Mojang startup/loading overlay branding with a purple Nimbus loading screen: purple background, rotating enchantment-glyph line, and large **NIMBUS** title (vanilla progress bar/fade behavior kept).
+
 ### Freecam (updated)
 
 The independent camera can travel through solid blocks without moving the physical player. The renderer is asked to use spectator-style terrain visibility when the camera is in blocks; mouse look now controls the camera rather than rotating the physical player. Adjustable 1–40 blocks/sec speed, configured movement keys, jump/sneak up/down, sprint boost, and gravity on the body are retained. Turn Freecam off to mine or interact. This is a detached camera, not a switch to spectator gamemode. Only already-loaded world data can render.
