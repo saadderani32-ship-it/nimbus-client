@@ -84,11 +84,18 @@ public final class AnchorMacro extends Module {
     }
 
     private static void useOnBlock(Minecraft mc) {
-        // Simulate a right-click/use. startUseItem() performs the normal use flow.
+        // Simulate a right-click/use without calling Minecraft.startUseItem() (private in this mapping).
+        if (mc.gameMode == null || mc.player == null) return;
         try {
-            mc.startUseItem();
+            for (InteractionHand hand : InteractionHand.values()) {
+                if (mc.gameMode.useItem(mc.player, hand).consumesAction()) {
+                    // vanilla swings/consumes on success
+                    try { mc.player.swing(hand); } catch (Throwable ignored) {}
+                    return;
+                }
+            }
         } catch (Throwable ignored) {
-            // If mapping/signature differs, fail silently (module just won't act).
+            // Fail silently (module just won't act).
         }
     }
 
