@@ -31,8 +31,8 @@ public abstract class LoadingOverlayMixin {
 
     private void nimbus$draw(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
-        int w = mc.getWindow().getGuiScaledWidth();
-        int h = mc.getWindow().getGuiScaledHeight();
+        int w = g.guiWidth();
+        int h = g.guiHeight();
 
         // Full purple background.
         g.fill(0, 0, w, h, BG);
@@ -43,11 +43,11 @@ public abstract class LoadingOverlayMixin {
         int titleW = mc.font.width(title);
         int titleX = Math.round((w - titleW * titleScale) / 2.0F);
         int titleY = Math.max(20, h / 7);
-        g.pose().pushPose();
-        g.pose().translate(titleX, titleY, 0.0F);
-        g.pose().scale(titleScale, titleScale, 1.0F);
+        g.pose().pushMatrix();
+        g.pose().translate(titleX, titleY);
+        g.pose().scale(titleScale, titleScale);
         g.drawString(mc.font, title, 0, 0, TEXT, false);
-        g.pose().popPose();
+        g.pose().popMatrix();
 
         // Spinning wheel in center.
         int cx = w / 2;
