@@ -17,16 +17,16 @@ public class InterfaceModule extends Module {
     public NumberSetting animSpeed;
 
     public InterfaceModule() {
-        super("Interface", "Colors and animation of this menu.", Category.SETTINGS);
+        super("Interface", "Colors and appearance of the menu.", Category.SETTINGS);
         INSTANCE = this;
         toggleable = false;
         enabled = true;
 
         group("Theme");
-        accent = add(new ColorSetting("Accent Color", 0xAFC9FF));
+        accent = add(new ColorSetting("Accent Color", 0xB48CFF));
         rainbow = add(new BoolSetting("Rainbow Accent", false));
-        radius = add(new NumberSetting("Corner Radius", 9, 0, 12, 1, " px"));
-        opacity = add(new NumberSetting("Glass Opacity", 76, 40, 100, 1, "%"));
+        radius = add(new NumberSetting("Corner Radius", 12, 2, 16, 1, " px"));
+        opacity = add(new NumberSetting("Panel Opacity", 96, 40, 100, 1, "%"));
         blur = add(new BoolSetting("Blur Background",true));
         group("Motion");
         animSpeed = add(new NumberSetting("Animation Speed", 1.0, 0.5, 2.0, 0.1, "x"));

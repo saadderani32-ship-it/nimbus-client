@@ -8,13 +8,16 @@ import net.minecraft.network.chat.Component;
 
 /** Small 2D drawing helpers: rounded rectangles, horizontal gradients and faded text. */
 public final class Draw {
-    public static final int BG = 0x111722;
-    public static final int SIDEBAR = 0x161E2B;
-    public static final int ROW = 0x202B3B;
-    public static final int ROW_HOVER = 0x354359;
-    public static final int TEXT = 0xF1F5FF;
-    public static final int SUB = 0xAAB9D0;
-    public static final int OFF = 0x344258;
+    public static final int BG = 0x1D1F24;
+    public static final int SIDEBAR = 0x181A1F;
+    public static final int ROW = 0x2A2E36;
+    public static final int ROW_HOVER = 0x3A3F49;
+    public static final int TEXT = 0xF5F6F8;
+    public static final int SUB = 0xB8BDC7;
+    public static final int OFF = 0x3A3F48;
+    public static final int PANEL = 0x23262D;
+    public static final int OUTLINE = 0x4A4F59;
+    public static final int SURFACE = 0x2F333B;
 
     /** Global alpha multiplier used for the open animation. */
     public static float fade = 1f;

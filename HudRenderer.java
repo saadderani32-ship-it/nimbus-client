@@ -36,8 +36,8 @@ public final class HudRenderer {
                         g.nextStratum();
                         String msg = "FREECAM  |  Camera only";
                         int w = Draw.width(msg)+14, x=(g.guiWidth()-w)/2;
-                        Draw.round(g,x,6,w,16,5,0x101722,.85f);
-                        Draw.text(g,msg,x+7,10,0xE4F0FF,1);
+                        Draw.round(g,x,6,w,16,8,Draw.BG,.92f);
+                        Draw.text(g,msg,x+7,10,Draw.TEXT,1);
                     }
                 } finally { Draw.fade=old; }
             });
