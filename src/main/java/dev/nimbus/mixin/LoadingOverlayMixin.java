@@ -12,8 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Nimbus loading screen.
- * Draws over the loading overlay. Uses tolerant handler signatures so it still applies
- * across minor 1.21.x mapping/signature differences.
+ * Draws over the vanilla loading overlay.
  */
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin {
@@ -21,20 +20,9 @@ public abstract class LoadingOverlayMixin {
     private static final int TEXT = 0xFFEEDDFF;      // light lavender
     private static final int MUTED = 0xFFC9A6FF;     // accent
 
-    @Unique
-    private GuiGraphics nimbus$graphics;
-
-    // Capture the GuiGraphics argument (trailing args intentionally omitted for compatibility).
-    @Inject(method = "render", at = @At("HEAD"), require = 0)
-    private void nimbus$capture(GuiGraphics g, CallbackInfo ci) {
-        this.nimbus$graphics = g;
-    }
-
+    // 1.21.11 signature: render(GuiGraphics, int mouseX, int mouseY, float partialTick)
     @Inject(method = "render", at = @At("RETURN"), require = 0)
-    private void nimbus$render(CallbackInfo ci) {
-        GuiGraphics g = this.nimbus$graphics;
-        this.nimbus$graphics = null;
-        if (g == null) return;
+    private void nimbus$render(GuiGraphics g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         try {
             nimbus$draw(g);
         } catch (Throwable t) {
