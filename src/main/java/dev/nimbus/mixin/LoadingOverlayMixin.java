@@ -5,14 +5,15 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Nimbus loading screen.
- * Draws at the end of LoadingOverlay#render so it reliably appears.
- * No @Shadow fields (avoids mapping-name failures).
+ * Draws over the loading overlay. Uses tolerant handler signatures so it still applies
+ * across minor 1.21.x mapping/signature differences.
  */
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin {
@@ -20,15 +21,29 @@ public abstract class LoadingOverlayMixin {
     private static final int TEXT = 0xFFEEDDFF;      // light lavender
     private static final int MUTED = 0xFFC9A6FF;     // accent
 
+    @Unique
+    private GuiGraphics nimbus$graphics;
+
+    // Capture the GuiGraphics argument (trailing args intentionally omitted for compatibility).
+    @Inject(method = "render", at = @At("HEAD"), require = 0)
+    private void nimbus$capture(GuiGraphics g, CallbackInfo ci) {
+        this.nimbus$graphics = g;
+    }
+
     @Inject(method = "render", at = @At("RETURN"), require = 0)
-    private void nimbus$render(GuiGraphics g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void nimbus$render(CallbackInfo ci) {
+        GuiGraphics g = this.nimbus$graphics;
+        this.nimbus$graphics = null;
+        if (g == null) return;
         try {
             nimbus$draw(g);
         } catch (Throwable t) {
             // Never break vanilla loading.
+            System.out.println("[Nimbus] Loading screen draw failed: " + t);
         }
     }
 
+    @Unique
     private void nimbus$draw(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         int w = g.guiWidth();
@@ -66,6 +81,7 @@ public abstract class LoadingOverlayMixin {
         g.drawString(mc.font, sub, (w - subW) / 2, h - 24, 0x99D7C2EA, false);
     }
 
+    @Unique
     private static void drawSpinner(GuiGraphics g, int cx, int cy, int radius, int segments) {
         long now = System.currentTimeMillis();
         double baseAngle = (now % 900L) / 900.0 * Math.PI * 2.0;

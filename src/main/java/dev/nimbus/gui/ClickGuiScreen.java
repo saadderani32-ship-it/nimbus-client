@@ -165,40 +165,38 @@ public class ClickGuiScreen extends Screen {
         regions.clear();
 
         InterfaceModule ui = InterfaceModule.INSTANCE;
-        int radius = ui.radius.getInt();
+        int radius = Math.max(8, ui.radius.getInt());
         float winAlpha = ui.opacity.getF() / 100f;
         int accent = ui.accentRgb();
         int accent2 = ui.accent2Rgb();
 
-        // Use Minecraft's actual menu blur, not a simulated texture or extra shader.
-        if(ui.blur.get())renderBlurredBackground(g);
+        if (ui.blur.get()) renderBlurredBackground(g);
         g.nextStratum();
-        g.fill(0, 0, width, height, Draw.col(0x090F1B, 0.27f));
+        g.fill(0, 0, width, height, Draw.col(0x000000, 0.34f));
 
-        int ww = Math.min(660, width - 22);
-        int wh = Math.min(380, height - 20);
+        int ww = Math.min(760, width - 20);
+        int wh = Math.min(440, height - 20);
         int wx = (width - ww) / 2;
-        int wy = (height - wh) / 2 + (int) ((1f - open) * 8);
-        int sideW = Math.min(198, Math.max(130, ww / 3));
-        int gap = 7;
+        int wy = (height - wh) / 2 + (int) ((1f - open) * 10);
+        int sideW = Math.min(220, Math.max(180, ww / 3));
+        int gap = 12;
 
-        // Floating, translucent single-surface panel with a subtle light edge.
-        Draw.round(g,wx-3,wy-3,ww+6,wh+6,radius+3,0x05070B,.25f);
-        Draw.round(g,wx,wy,ww,wh,radius,0xC0D4F5,.16f);
-        Draw.round(g,wx+1,wy+1,ww-2,wh-2,Math.max(0,radius-1),Draw.BG,winAlpha);
-        Draw.round(g,wx+5,wy+5,sideW-7,wh-10,Math.max(3,radius-2),Draw.SIDEBAR,.45f);
-        Draw.rect(g,wx+sideW,wy+12,1,wh-24,0x9EB7DE,.18f);
+        // Quest-style floating panel (dark, rounded, flat)
+        Draw.round(g, wx - 6, wy - 6, ww + 12, wh + 12, radius + 10, 0x000000, 0.22f);
+        Draw.round(g, wx, wy, ww, wh, radius + 6, Draw.BG, winAlpha);
+        Draw.round(g, wx + 10, wy + 10, sideW - 8, wh - 20, radius + 2, Draw.SIDEBAR, Math.min(1f, winAlpha));
+
         g.nextStratum();
-        Draw.bold(g,"Nimbus",wx+15,wy+13,0xFFFFFF,1);
-        Draw.text(g,"CLIENT",wx+15,wy+26,Draw.SUB,.86f);
-        Draw.rect(g,wx+13,wy+39,sideW-26,1,0xC0D4F5,.14f);
-        int listY=drawNavigation(g,wx,wy+46,sideW);
-        drawSidebar(g,wx,listY,sideW,Math.max(0,wy+wh-19-listY),radius);
-        Draw.text(g,"v1.5.0",wx+15,wy+wh-15,Draw.SUB,.85f);
+        Draw.bold(g, "Settings", wx + 24, wy + 26, Draw.TEXT, 1f);
+        Draw.text(g, "Nimbus", wx + 24, wy + 40, Draw.SUB, 0.90f);
 
-        int px=wx+sideW+gap+13;
-        int pw=ww-sideW-gap-26;
-        drawPane(g,px,wy+15,pw,wy+wh-13);
+        int listY = drawNavigation(g, wx + 10, wy + 58, sideW - 8);
+        drawSidebar(g, wx + 10, listY, sideW - 8, Math.max(0, wy + wh - 24 - listY), radius);
+        Draw.text(g, "v1.5.0", wx + 24, wy + wh - 24, Draw.SUB, 0.75f);
+
+        int px = wx + sideW + gap + 18;
+        int pw = ww - sideW - gap - 36;
+        drawPane(g, px, wy + 24, pw, wy + wh - 18);
         Draw.fade = 1;
     }
 
@@ -219,120 +217,103 @@ public class ClickGuiScreen extends Screen {
         if(!visible.isEmpty()&&!visible.contains(selected))select(visible.getFirst());
     }
 
-    private int drawNavigation(GuiGraphics g,int x,int y,int w){
-        int rx=x+10,rw=w-20;
-        Draw.round(g,rx,y,rw,17,4,searchEditing?0x425675:Draw.ROW,.95f);
-        String displayed=search.isEmpty()&&!searchEditing?"Search modules":search+(searchEditing?"|":"");
-        Draw.text(g,Draw.clip(displayed,rw-21),rx+6,y+5,search.isEmpty()&&!searchEditing?Draw.SUB:Draw.TEXT,1);
-        Draw.text(g,"x",rx+rw-10,y+5,Draw.SUB,1);
-        region(rx,y,rw-15,17,false,(a,b,btn)->{if(btn==0){searchEditing=true;capturingKey=null;}},null);
-        region(rx+rw-15,y,15,17,false,(a,b,btn)->{search="";searchEditing=false;refreshFilter();},null);
-        int cy=y+21;
-        Category[] cats=Category.values();
-        int bw=(rw-4)/3;
-        for(int i=0;i<=cats.length;i++){
-            final Category c=i==0?null:cats[i-1];
-            String label=c==null?"All":c.shortLabel;
-            int bx=rx+(i%3)*(bw+2),by=cy+(i/3)*17;
-            boolean active=categoryFilter==c;
-            Draw.round(g,bx,by,bw,15,4,active?accent():Draw.OFF,active?.95f:.8f);
-            String clipped=Draw.clip(label,bw-4);
-            Draw.text(g,clipped,bx+(bw-Draw.width(clipped))/2,by+4,active?Draw.BG:Draw.TEXT,1);
-            region(bx,by,bw,15,false,(a,b,btn)->{categoryFilter=c;searchEditing=false;refreshFilter();},null);
+    private int drawNavigation(GuiGraphics g, int x, int y, int w) {
+        int rx = x + 10, rw = w - 20;
+        int sh = 24;
+        Draw.round(g, rx, y, rw, sh, sh / 2, searchEditing ? Draw.ROW_HOVER : Draw.ROW, 1f);
+        String displayed = search.isEmpty() && !searchEditing ? "Search" : search + (searchEditing ? "|" : "");
+        Draw.text(g, Draw.clip(displayed, rw - 34), rx + 12, y + 8, search.isEmpty() && !searchEditing ? Draw.SUB : Draw.TEXT, 1f);
+        if (!search.isEmpty()) Draw.text(g, "x", rx + rw - 14, y + 8, Draw.SUB, 1f);
+        region(rx, y, rw - 18, sh, false, (a, b, btn) -> { if (btn == 0) { searchEditing = true; capturingKey = null; } }, null);
+        region(rx + rw - 18, y, 18, sh, false, (a, b, btn) -> { search = ""; searchEditing = false; refreshFilter(); }, null);
+
+        int cy = y + 34;
+        Draw.text(g, "CATEGORIES", rx + 2, cy, Draw.SUB, 0.78f);
+        cy += 14;
+        Category[] cats = Category.values();
+        for (int i = 0; i <= cats.length; i++) {
+            final Category c = i == 0 ? null : cats[i - 1];
+            String label = c == null ? "All" : c.label;
+            boolean active = categoryFilter == c;
+            boolean hov = hover(rx, cy, rw, 22);
+            int fill = active ? Draw.ROW_HOVER : (hov ? Draw.ROW : 0);
+            float bgA = active ? 1f : (hov ? 0.7f : 0f);
+            if (bgA > 0.01f) Draw.round(g, rx, cy, rw, 22, 11, fill, bgA);
+            if (active) Draw.round(g, rx + 4, cy + 5, 3, 12, 2, accent(), 1f);
+            Draw.text(g, Draw.clip(label, rw - 20), rx + 14, cy + 7, active ? Draw.TEXT : 0xD6D7DA, 1f);
+            region(rx, cy, rw, 22, false, (a, b, btn) -> { categoryFilter = c; searchEditing = false; refreshFilter(); }, null);
+            cy += 24;
         }
-        return cy+37;
+        Draw.round(g, rx, cy + 4, rw, 1, 0, 0xFFFFFF, 0.07f);
+        return cy + 14;
     }
 
     private void drawSidebar(GuiGraphics g, int x, int y, int w, int h, int radius) {
         sidebarTop = y;
-        sidebarBottom = y + Math.max(0,h);
+        sidebarBottom = y + Math.max(0, h);
         sidebarLeft = x;
         sidebarRight = x + w;
-        if(h<=0)return;
-        List<Module> visible=visibleModules();
-        if(visible.isEmpty()){
-            Draw.text(g,"No matching modules",x+12,y+4,Draw.SUB,1);
+        if (h <= 0) return;
+        List<Module> visible = visibleModules();
+        if (visible.isEmpty()) {
+            Draw.text(g, "No matching modules", x + 16, y + 8, Draw.SUB, 1f);
             return;
         }
-        int rowHeight=20;
-        int groups=(int)visible.stream().map(m->m.category).distinct().count();
-        int contentHeight=1+groups*17+visible.size()*(rowHeight+1);
-        sidebarMaxScroll=Math.max(0,contentHeight-h);
-        sidebarScroll=Math.max(0,Math.min(sidebarMaxScroll,sidebarScroll));
-        g.enableScissor(x+5,sidebarTop,x+w-5,sidebarBottom);
-        int cy = y + 1 - sidebarScroll;
+        int rowHeight = 28;
+        int groups = (int) visible.stream().map(m -> m.category).distinct().count();
+        int contentHeight = 6 + groups * 20 + visible.size() * (rowHeight + 4);
+        sidebarMaxScroll = Math.max(0, contentHeight - h);
+        sidebarScroll = Math.max(0, Math.min(sidebarMaxScroll, sidebarScroll));
+        g.enableScissor(x + 6, sidebarTop, x + w - 6, sidebarBottom);
+        int cy = y + 4 - sidebarScroll;
         for (Category category : Category.values()) {
-            List<Module> modules = visible.stream().filter(m->m.category==category).toList();
-            if(modules.isEmpty())continue;
-            Draw.text(g, category.label.toUpperCase(), x + 12, cy, Draw.SUB, 0.9f);
-            cy += 12;
+            List<Module> modules = visible.stream().filter(m -> m.category == category).toList();
+            if (modules.isEmpty()) continue;
+            Draw.text(g, category.label.toUpperCase(), x + 16, cy, Draw.SUB, 0.82f);
+            cy += 16;
 
             for (Module m : modules) {
                 int rx = x + 10;
                 int rw = w - 20;
                 int rh = rowHeight;
                 boolean sel = m == selected;
-                boolean hov = hover(rx, cy, rw, rh) && mouseY>=sidebarTop && mouseY<sidebarBottom;
+                boolean hov = hover(rx, cy, rw, rh) && mouseY >= sidebarTop && mouseY < sidebarBottom;
                 float selA = anim(m, 1, sel ? 1f : 0f);
                 float hovA = anim(m, 2, hov ? 1f : 0f);
 
-                float bgA = Math.max(selA * 0.9f, hovA * 0.5f);
-                if (bgA > 0.01f) {
-                    Draw.round(g, rx, cy, rw, rh, 6, Draw.ROW_HOVER, bgA*.8f);
-                }
-                if (selA > 0.01f) {
-                    Draw.round(g, rx, cy + 2, 2, rh-4, 1, accent(), selA);
-                }
+                int fill = sel ? Draw.ROW_HOVER : (hov ? Draw.ROW : 0);
+                float bgA = sel ? 0.98f : (hov ? 0.62f : 0f);
+                if (bgA > 0.01f) Draw.round(g, rx, cy, rw, rh, 10, fill, bgA);
+                if (selA > 0.01f) Draw.round(g, rx + 4, cy + 7, 3, rh - 14, 2, accent(), selA);
+
                 String name = m.displayName();
                 KeyMapping binding = Keybinds.forModule(m);
-                int buttonWidth = 28;
-                int bx = rx + rw - buttonWidth - 18;
-                int dotX = rx + rw - 13;
-                int nameWidth = m.toggleable ? bx - rx - 10 : rw - 14;
-                Draw.text(g, Draw.clip(name,nameWidth), rx+7, cy+(rh-8)/2,
-                        sel ? Draw.TEXT : 0xB6C2D5, 1f);
+                int nameW = rw - (m.toggleable ? 26 : 12);
+                Draw.text(g, Draw.clip(name, nameW), rx + 12, cy + (rh - 8) / 2, sel ? Draw.TEXT : 0xD6DAE1, 1f);
 
                 if (m.toggleable) {
                     float on = anim(m, 3, m.isEnabled() ? 1f : 0f);
-                    Draw.round(g, dotX+4, cy+(rh-5)/2, 5, 5, 2,
-                            Draw.lerp(Draw.OFF, 0xFFFFFF, on), 1f);
-                    String label = capturingKey == binding ? "..." : Keybinds.label(binding);
-                    int bh = Math.max(10, Math.min(16, rh - 2));
-                    int by = cy + (rh - bh) / 2;
-                    Draw.round(g, bx, by, buttonWidth, bh, 3,
-                            capturingKey == binding ? accent() : Draw.OFF, .95f);
-                    String shortLabel = Draw.clip(label, buttonWidth - 4);
-                    Draw.text(g, shortLabel, bx + (buttonWidth - Draw.width(shortLabel))/2,
-                            by + (bh - 8)/2, capturingKey == binding ? Draw.BG : Draw.TEXT, 1f);
-                    // The dot toggles; the independent key button never toggles the module.
-                    sidebarRegion(dotX, cy, rx + rw - dotX, rh,
-                            (cx, yy, btn) -> { if (btn == 0 || btn == 1) m.toggle(); });
-                    sidebarRegion(bx, cy, buttonWidth, rh, (cx, yy, btn) -> {
-                        if (btn == 0) {
-                            select(m);
-                            beginCapture(binding);
-                        } else if (btn == 1) {
-                            select(m);
-                            keyHint = Keybinds.assign(binding, InputConstants.UNKNOWN);
-                            if (keyHint == null) keyHint = "Keybind cleared";
-                            capturingKey = null;
-                        }
-                    });
+                    int dotX = rx + rw - 16;
+                    int dotY = cy + (rh - 8) / 2;
+                    Draw.round(g, dotX, dotY, 8, 8, 4, Draw.lerp(0x6A6F79, accent(), on), 1f);
+                    // whole row selects; right side dot toggles.
+                    sidebarRegion(dotX - 4, cy, 20, rh, (cx, yy, btn) -> { if (btn == 0 || btn == 1) m.toggle(); });
                 }
 
-                // Label click selects, label right-click toggles.
-                sidebarRegion(rx, cy, m.toggleable ? bx-rx : rw, rh, (cx, cyy, btn) -> {
+                sidebarRegion(rx, cy, m.toggleable ? rw - 22 : rw, rh, (cx, cyy, btn) -> {
                     if (m.toggleable && btn == 1) m.toggle();
                     else select(m);
                 });
-                cy += rh + 1;
+                cy += rh + 4;
             }
-            cy += 5;
+            cy += 6;
         }
         g.disableScissor();
-        if(sidebarMaxScroll>0 && h>0){
-            int thumb=Math.max(8,h*h/contentHeight);
-            Draw.round(g,x+w-5,y+(h-thumb)*sidebarScroll/sidebarMaxScroll,2,thumb,1,accent(),.8f);
+        if (sidebarMaxScroll > 0 && h > 0) {
+            int thumb = Math.max(18, h * h / Math.max(1, contentHeight));
+            int trackH = h - 8;
+            int barY = y + 4 + (trackH - thumb) * sidebarScroll / Math.max(1, sidebarMaxScroll);
+            Draw.round(g, x + w - 6, barY, 3, thumb, 2, accent(), 0.55f);
         }
     }
 
@@ -386,14 +367,14 @@ public class ClickGuiScreen extends Screen {
         Module m = selected;
 
         // module header
-        Draw.bold(g, Draw.clip(m.displayName(),pw-(m.toggleable?41:4)), px, py, Draw.TEXT, 1f);
-        boolean locked=m.localOnly&&!dev.nimbus.module.WorldScope.local(net.minecraft.client.Minecraft.getInstance());
-        Draw.text(g, Draw.clip(locked?"Host-only (singleplayer/LAN)":m.description, pw - 50), px, py + 13, locked?0xF2B776:Draw.SUB, 1f);
+        Draw.bold(g, Draw.clip(m.displayName(), pw - (m.toggleable ? 48 : 4)), px, py, Draw.TEXT, 1f);
+        boolean locked = m.localOnly && !dev.nimbus.module.WorldScope.local(net.minecraft.client.Minecraft.getInstance());
+        Draw.text(g, Draw.clip(locked ? "Host-only (singleplayer/LAN)" : m.description, pw - 56), px, py + 15, locked ? 0xF2B776 : Draw.SUB, 1f);
         if (m.toggleable) {
-            drawSwitch(g, m, 9, px + pw - 30, py + 3, m.isEnabled());
-            region(px + pw - 34, py - 2, 34, 22, false, (cx, cy, b) -> m.toggle(), null);
+            drawSwitch(g, m, 9, px + pw - 34, py + 2, m.isEnabled());
+            region(px + pw - 38, py - 2, 40, 24, false, (cx, cy, b) -> m.toggle(), null);
         }
-        Draw.rect(g, px, py + 29, pw, 1, Draw.OFF, 0.6f);
+        Draw.round(g, px, py + 36, pw, 1, 0, 0xFFFFFF, 0.08f);
 
         // scrolling settings
         viewTop = py + 34;
@@ -444,9 +425,10 @@ public class ClickGuiScreen extends Screen {
 
     private void drawSwitch(GuiGraphics g, Object owner, int id, int x, int y, boolean on) {
         float a = anim(owner, id, on ? 1f : 0f);
-        Draw.round(g, x, y, 26, 12, 6, Draw.lerp(Draw.OFF, 0xF4F8FF, a), 1f);
+        int track = Draw.lerp(0x5A5F69, accent(), a);
+        Draw.round(g, x, y, 30, 16, 8, track, 1f);
         int kx = x + 2 + Math.round(a * 14);
-        Draw.round(g, kx, y + 2, 8, 8, 4, Draw.lerp(0xA5B6D0, 0x162034, a), 1f);
+        Draw.round(g, kx, y + 2, 12, 12, 6, 0xF4F5F7, 1f);
     }
 
     // ------------------------------------------------------------------ setting rows
@@ -469,61 +451,62 @@ public class ClickGuiScreen extends Screen {
 
     private void rowBackground(GuiGraphics g, Object owner, int x, int y, int w, int h, boolean hov) {
         float a = anim(owner, 100, hov ? 1f : 0f);
-        Draw.round(g, x, y + 1, w, h - 2, 4, Draw.ROW_HOVER, a * 0.62f);
+        Draw.round(g, x, y + 1, w, h - 2, 8, Draw.ROW, 0.55f + a * 0.25f);
     }
 
     private int drawBool(GuiGraphics g, BoolSetting s, int x, int y, int w) {
-        int h = 26;
+        int h = 30;
         rowBackground(g, s, x, y, w, h, hoverInView(x, y, w, h));
-        Draw.text(g, Draw.clip(s.name,w-55), x + 10, y + 9, Draw.TEXT, 1f);
-        drawSwitch(g, s, 101, x + w - 36, y + 7, s.get());
+        Draw.text(g, Draw.clip(s.name, w - 62), x + 12, y + 11, Draw.TEXT, 1f);
+        drawSwitch(g, s, 101, x + w - 42, y + 7, s.get());
         region(x, y, w, h, true, (cx, cy, b) -> s.toggle(), null);
-        return h + 2;
+        return h + 4;
     }
 
     private int drawNumber(GuiGraphics g, NumberSetting s, int x, int y, int w) {
-        int h = 38;
+        int h = 44;
         rowBackground(g, s, x, y, w, h, hoverInView(x, y, w, h));
         String val = s.display();
-        Draw.text(g, Draw.clip(s.name,w-26-Draw.width(val)), x + 10, y + 7, Draw.TEXT, 1f);
-        Draw.text(g, val, x + w - 10 - Draw.width(val), y + 7, Draw.SUB, 1f);
+        Draw.text(g, Draw.clip(s.name, w - 30 - Draw.width(val)), x + 12, y + 9, Draw.TEXT, 1f);
+        Draw.text(g, val, x + w - 12 - Draw.width(val), y + 9, Draw.SUB, 1f);
 
-        int tx = x + 10;
-        int tw = w - 20;
-        int ty = y + 25;
+        int tx = x + 12;
+        int tw = w - 24;
+        int ty = y + 30;
         float frac = anim(s, 102, (float) s.fraction());
-        Draw.round(g, tx, ty, tw, 4, 2, Draw.OFF, 0.9f);
+        Draw.round(g, tx, ty, tw, 4, 2, 0x5A5F69, 0.9f);
         int fillW = Math.round(tw * frac);
-        Draw.round(g, tx, ty, fillW, 4, 2, 0xDCE8FC, 1f);
-        Draw.round(g, tx + Math.round(tw * frac) - 4, ty - 2, 8, 8, 4, 0xFFFFFF, 1f);
+        Draw.round(g, tx, ty, fillW, 4, 2, accent(), 1f);
+        Draw.round(g, tx + Math.round(tw * frac) - 5, ty - 3, 10, 10, 5, 0xF4F5F7, 1f);
 
         region(x, y, w, h, true, (cx, cy, b) -> {
         }, (cx, cy) -> s.set(s.min + clamp01((cx - tx) / (double) tw) * (s.max - s.min)));
-        return h + 2;
+        return h + 4;
     }
 
     private int drawMode(GuiGraphics g, ModeSetting s, int x, int y, int w) {
-        int h=26;
-        boolean expanded=openMode==s;
-        rowBackground(g,s,x,y,w,h,hoverInView(x,y,w,h));
-        int bw=Math.min(w/2,Math.max(64, Draw.width(s.getMode())+20));
-        int bx=x+w-bw-6;
-        Draw.text(g,Draw.clip(s.name,w-bw-22),x+10,y+9,Draw.TEXT,1);
-        Draw.round(g,bx,y+5,bw,16,6,Draw.OFF,.9f);
-        Draw.text(g,Draw.clip(s.getMode(),bw-16),bx+5,y+9,Draw.TEXT,1);
-        Draw.text(g,expanded?"-":"+",bx+bw-10,y+9,Draw.SUB,1);
-        region(x,y,w,h,true,(a,b,btn)-> {openMode=expanded?null:s;openColor=null;},null);
-        if(expanded){
-            for(int i=0;i<s.modes.length;i++){
-                int yy=y+h+i*18;
-                Draw.round(g,bx,yy,bw,17,3,i==s.getIndex()?0x425675:Draw.ROW_HOVER,1);
-                Draw.text(g,Draw.clip(s.modes[i],bw-10),bx+5,yy+4,Draw.TEXT,1);
-                final int index=i;
-                region(bx,yy,bw,18,true,(a,b,btn)->{s.setIndex(index);openMode=null;},null);
+        int h = 32;
+        boolean expanded = openMode == s;
+        rowBackground(g, s, x, y, w, h, hoverInView(x, y, w, h));
+        int bw = Math.min(w / 2, Math.max(72, Draw.width(s.getMode()) + 26));
+        int bx = x + w - bw - 10;
+        Draw.text(g, Draw.clip(s.name, w - bw - 28), x + 12, y + 12, Draw.TEXT, 1f);
+        Draw.round(g, bx, y + 7, bw, 18, 9, expanded ? Draw.ROW_HOVER : Draw.OFF, 1f);
+        Draw.text(g, Draw.clip(s.getMode(), bw - 18), bx + 8, y + 12, Draw.TEXT, 1f);
+        Draw.text(g, expanded ? "-" : "v", bx + bw - 12, y + 12, Draw.SUB, 1f);
+        region(x, y, w, h, true, (a, b, btn) -> { openMode = expanded ? null : s; openColor = null; }, null);
+        if (expanded) {
+            for (int i = 0; i < s.modes.length; i++) {
+                int yy = y + h + 2 + i * 20;
+                boolean active = i == s.getIndex();
+                Draw.round(g, bx, yy, bw, 18, 9, active ? accent() : Draw.ROW, 1f);
+                Draw.text(g, Draw.clip(s.modes[i], bw - 12), bx + 8, yy + 5, active ? 0x181A1F : Draw.TEXT, 1f);
+                final int index = i;
+                region(bx, yy, bw, 18, true, (a, b, btn) -> { s.setIndex(index); openMode = null; }, null);
             }
-            h+=s.modes.length*18;
+            h += 2 + s.modes.length * 20;
         }
-        return h+2;
+        return h + 4;
     }
 
     private int drawWaypointControls(GuiGraphics g, Waypoints wpt,int x,int y,int w){

@@ -25,7 +25,7 @@ public final class HudPanel {
         int y=bottom-h;
         if(y<minY(g))return bottom;
         g.nextStratum();
-        Draw.round(g,8,y,w,h,5,0x101722,.84f);
+        Draw.round(g,8,y,w,h,8,Draw.BG,.90f);
         g.nextStratum();
         Draw.text(g,Draw.clip(title,w-12),14,y+5,color,1);
         for(int i=0;i<rows.size();i++) Draw.text(g,Draw.clip(rows.get(i),w-12),14,y+17+i*11,Draw.TEXT,1);

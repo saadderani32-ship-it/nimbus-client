@@ -21,7 +21,7 @@ public final class PlayerRadar extends Module {
         int side=Math.min(size.getInt(),Math.min(g.guiWidth()/3,bottom-HudPanel.minY(g)-14));
         if(side<44)return bottom;
         int x=8,y=bottom-side-14,cx=x+side/2,cy=y+14+side/2;
-        g.nextStratum();Draw.round(g,x,y,side,side+14,5,0x101722,.88f);
+        g.nextStratum();Draw.round(g,x,y,side,side+14,8,Draw.BG,.92f);
         Draw.rect(g,cx,y+17,1,side-6,0xA3B7C8,.25f);
         Draw.rect(g,x+3,cy,side-6,1,0xA3B7C8,.25f);
         Draw.text(g,"RADAR  N",x+5,y+3,Draw.SUB,1);
