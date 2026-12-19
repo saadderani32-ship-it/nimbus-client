@@ -3,83 +3,89 @@ package dev.nimbus.mixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LoadingOverlay;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
-import org.spongepowered.asm.mixin.Final;
+import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nimbus loading screen: purple background and "NIMBUS" branding.
- * Drawn at RETURN of render() so it always shows.
+ * Nimbus loading screen.
+ * Draws at the end of LoadingOverlay#render so it reliably appears.
+ * No @Shadow fields (avoids mapping-name failures).
  */
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin {
-    private static final int BG = 0x2B1245;      // purple
-    private static final int ACCENT = 0xEEDDFF;  // light lavender
-    private static final int GLYPH = 0xC9A6FF;
-    private static final String[] GLYPHS = {
-        "nimbus client", "loading", "enchanting", "magic", "nimbus"
-    };
-
-    @Shadow @Final private Minecraft minecraft;
+    private static final int BG = 0xFF2B1245;        // purple background
+    private static final int TEXT = 0xFFEEDDFF;      // light lavender
+    private static final int MUTED = 0xFFC9A6FF;     // accent
 
     @Inject(method = "render", at = @At("RETURN"), require = 0)
     private void nimbus$render(GuiGraphics g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        int w = this.minecraft.getWindow().getGuiScaledWidth();
-        int h = this.minecraft.getWindow().getGuiScaledHeight();
-        long now = System.currentTimeMillis();
-        int alpha = 255;
-
-        // Full purple background (covers vanilla white/logo completely).
-        g.fill(0, 0, w, h, (alpha << 24) | BG);
-
-        int logoY = (h - 60) / 2;
-
-        // Rotating/cycling enchantment-glyph line.
-        String phrase = GLYPHS[(int) ((now / 700L) % GLYPHS.length)];
-        Component glyph = Component.literal(phrase);
-        int glyphW = this.minecraft.font.width(glyph);
-        int glyphColor = (0xC0 << 24) | GLYPH;
-        int glyphY = logoY - 8;
-        g.pose().pushMatrix();
-        boolean rotated = ((now / 1400L) % 2L) == 1L;
-        if (rotated) {
-            float cx = w / 2.0F;
-            float cy = glyphY + 4.0F;
-            g.pose().translate(cx, cy);
-            g.pose().rotate((float) Math.toRadians(90.0F));
-            g.pose().translate(-cx, -cy);
+        try {
+            nimbus$draw(g);
+        } catch (Throwable t) {
+            // Never break vanilla loading.
         }
-        g.drawString(this.minecraft.font, glyph, (w - glyphW) / 2, glyphY, glyphColor, false);
-        g.pose().popMatrix();
+    }
 
-        // NIMBUS title
-        String text = "NIMBUS";
-        float scale = 3.0F;
-        int textW = this.minecraft.font.width(text);
-        int x = Math.round((w - textW * scale) / 2.0F);
-        int y = Math.round(logoY + (60 - this.minecraft.font.lineHeight * scale) / 2.0F) + 8;
-        g.pose().pushMatrix();
-        g.pose().translate(x, y);
-        g.pose().scale(scale, scale);
-        g.drawString(this.minecraft.font, text, 0, 0, (alpha << 24) | ACCENT, false);
-        g.pose().popMatrix();
+    private void nimbus$draw(GuiGraphics g) {
+        Minecraft mc = Minecraft.getInstance();
+        int w = mc.getWindow().getGuiScaledWidth();
+        int h = mc.getWindow().getGuiScaledHeight();
 
-        // Simple progress bar (visual).
-        int barW = Math.min(w - 40, 240);
-        int barX = (w - barW) / 2;
-        int barY = Math.min((int) (h * 0.8325F), h - 20);
-        int barH = 5;
-        long cycle = 2200L;
-        float p = ((now % cycle) / (float) cycle);
-        int fillW = Math.max(20, Math.round(barW * (0.15f + 0.85f * p)));
-        g.fill(barX - 1, barY - 1, barX + barW + 1, barY + barH + 1, (0x55 << 24) | 0x000000);
-        g.fill(barX, barY, barX + barW, barY + barH, (0x40 << 24) | 0xFFFFFF);
-        g.fill(barX, barY, barX + Math.min(barW, fillW), barY + barH, (alpha << 24) | ACCENT);
+        // Full purple background.
+        g.fill(0, 0, w, h, BG);
+
+        // "NIMBUS" at top.
+        String title = "NIMBUS";
+        float titleScale = 2.8F;
+        int titleW = mc.font.width(title);
+        int titleX = Math.round((w - titleW * titleScale) / 2.0F);
+        int titleY = Math.max(20, h / 7);
+        g.pose().pushPose();
+        g.pose().translate(titleX, titleY, 0.0F);
+        g.pose().scale(titleScale, titleScale, 1.0F);
+        g.drawString(mc.font, title, 0, 0, TEXT, false);
+        g.pose().popPose();
+
+        // Spinning wheel in center.
+        int cx = w / 2;
+        int cy = h / 2 + 10;
+        drawSpinner(g, cx, cy, 22, 12);
+
+        // Status text.
+        String status = "Loading into Minecraft...";
+        int statusW = mc.font.width(status);
+        int statusY = cy + 42;
+        g.drawString(mc.font, status, (w - statusW) / 2, statusY, MUTED, false);
+
+        // Small hint at bottom.
+        String sub = "Nimbus Client";
+        int subW = mc.font.width(sub);
+        g.drawString(mc.font, sub, (w - subW) / 2, h - 24, 0x99D7C2EA, false);
+    }
+
+    private static void drawSpinner(GuiGraphics g, int cx, int cy, int radius, int segments) {
+        long now = System.currentTimeMillis();
+        double baseAngle = (now % 900L) / 900.0 * Math.PI * 2.0;
+        int dotSize = 3;
+        for (int i = 0; i < segments; i++) {
+            double a = baseAngle - (i * (Math.PI * 2.0 / segments));
+            int x = cx + (int) Math.round(Math.cos(a) * radius) - dotSize / 2;
+            int y = cy + (int) Math.round(Math.sin(a) * radius) - dotSize / 2;
+
+            float t = 1.0F - (i / (float) segments);
+            int alpha = (int) Mth.clamp(45 + 210 * t, 45, 255);
+            int rgb = (i < 3) ? 0xEEDDFF : 0xFFFFFF;
+            int color = (alpha << 24) | rgb;
+
+            g.fill(x, y, x + dotSize, y + dotSize, color);
+            if (i < 4) {
+                g.fill(x - 1, y, x + dotSize + 1, y + dotSize, color);
+                g.fill(x, y - 1, x + dotSize, y + dotSize + 1, color);
+            }
+        }
+        g.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xAAEEDDFF);
     }
 }
