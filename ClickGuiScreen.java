@@ -172,34 +172,31 @@ public class ClickGuiScreen extends Screen {
 
         if (ui.blur.get()) renderBlurredBackground(g);
         g.nextStratum();
-        g.fill(0, 0, width, height, Draw.col(0x000000, 0.28f));
+        g.fill(0, 0, width, height, Draw.col(0x000000, 0.34f));
 
-        int ww = Math.min(700, width - 24);
-        int wh = Math.min(420, height - 24);
+        int ww = Math.min(760, width - 20);
+        int wh = Math.min(440, height - 20);
         int wx = (width - ww) / 2;
         int wy = (height - wh) / 2 + (int) ((1f - open) * 10);
-        int sideW = Math.min(210, Math.max(170, ww / 3));
-        int gap = 10;
+        int sideW = Math.min(220, Math.max(180, ww / 3));
+        int gap = 12;
 
-        // Quest-style floating panel
-        Draw.round(g, wx - 4, wy - 4, ww + 8, wh + 8, radius + 6, 0x000000, 0.18f);
-        Draw.round(g, wx, wy, ww, wh, radius + 2, Draw.OUTLINE, 0.20f);
-        Draw.round(g, wx + 1, wy + 1, ww - 2, wh - 2, radius + 1, Draw.BG, winAlpha);
-        Draw.round(g, wx + 10, wy + 10, sideW - 10, wh - 20, radius, Draw.SIDEBAR, 0.98f * winAlpha);
-        Draw.rect(g, wx + sideW + 6, wy + 18, 1, wh - 36, 0xFFFFFF, 0.06f);
+        // Quest-style floating panel (dark, rounded, flat)
+        Draw.round(g, wx - 6, wy - 6, ww + 12, wh + 12, radius + 10, 0x000000, 0.22f);
+        Draw.round(g, wx, wy, ww, wh, radius + 6, Draw.BG, winAlpha);
+        Draw.round(g, wx + 10, wy + 10, sideW - 8, wh - 20, radius + 2, Draw.SIDEBAR, Math.min(1f, winAlpha));
 
         g.nextStratum();
-        Draw.bold(g, "Nimbus", wx + 22, wy + 22, Draw.TEXT, 1f);
-        Draw.text(g, "Settings", wx + 22, wy + 35, Draw.SUB, 0.95f);
-        Draw.round(g, wx + 22, wy + 50, sideW - 34, 1, 0, 0xFFFFFF, 0.08f);
+        Draw.bold(g, "Settings", wx + 24, wy + 26, Draw.TEXT, 1f);
+        Draw.text(g, "Nimbus", wx + 24, wy + 40, Draw.SUB, 0.90f);
 
-        int listY = drawNavigation(g, wx + 10, wy + 58, sideW - 10);
-        drawSidebar(g, wx + 10, listY, sideW - 10, Math.max(0, wy + wh - 28 - listY), radius);
-        Draw.text(g, "v1.5.0", wx + 22, wy + wh - 22, Draw.SUB, 0.80f);
+        int listY = drawNavigation(g, wx + 10, wy + 58, sideW - 8);
+        drawSidebar(g, wx + 10, listY, sideW - 8, Math.max(0, wy + wh - 24 - listY), radius);
+        Draw.text(g, "v1.5.0", wx + 24, wy + wh - 24, Draw.SUB, 0.75f);
 
         int px = wx + sideW + gap + 18;
-        int pw = ww - sideW - gap - 34;
-        drawPane(g, px, wy + 22, pw, wy + wh - 18);
+        int pw = ww - sideW - gap - 36;
+        drawPane(g, px, wy + 24, pw, wy + wh - 18);
         Draw.fade = 1;
     }
 
@@ -222,35 +219,33 @@ public class ClickGuiScreen extends Screen {
 
     private int drawNavigation(GuiGraphics g, int x, int y, int w) {
         int rx = x + 10, rw = w - 20;
-        int sh = 22;
+        int sh = 24;
         Draw.round(g, rx, y, rw, sh, sh / 2, searchEditing ? Draw.ROW_HOVER : Draw.ROW, 1f);
-        Draw.round(g, rx, y, rw, sh, sh / 2, Draw.OUTLINE, searchEditing ? 0.20f : 0.08f);
         String displayed = search.isEmpty() && !searchEditing ? "Search" : search + (searchEditing ? "|" : "");
-        Draw.text(g, Draw.clip(displayed, rw - 34), rx + 10, y + 7, search.isEmpty() && !searchEditing ? Draw.SUB : Draw.TEXT, 1f);
-        if (!search.isEmpty()) Draw.text(g, "x", rx + rw - 14, y + 7, Draw.SUB, 1f);
+        Draw.text(g, Draw.clip(displayed, rw - 34), rx + 12, y + 8, search.isEmpty() && !searchEditing ? Draw.SUB : Draw.TEXT, 1f);
+        if (!search.isEmpty()) Draw.text(g, "x", rx + rw - 14, y + 8, Draw.SUB, 1f);
         region(rx, y, rw - 18, sh, false, (a, b, btn) -> { if (btn == 0) { searchEditing = true; capturingKey = null; } }, null);
         region(rx + rw - 18, y, 18, sh, false, (a, b, btn) -> { search = ""; searchEditing = false; refreshFilter(); }, null);
 
-        int cy = y + 30;
+        int cy = y + 34;
+        Draw.text(g, "CATEGORIES", rx + 2, cy, Draw.SUB, 0.78f);
+        cy += 14;
         Category[] cats = Category.values();
-        int gap = 6;
-        int bw = (rw - gap) / 2;
         for (int i = 0; i <= cats.length; i++) {
             final Category c = i == 0 ? null : cats[i - 1];
-            String label = c == null ? "All" : c.shortLabel;
-            int bx = rx + (i % 2) * (bw + gap);
-            int by = cy + (i / 2) * 24;
+            String label = c == null ? "All" : c.label;
             boolean active = categoryFilter == c;
-            boolean hov = hover(bx, by, bw, 20);
-            int fill = active ? accent() : (hov ? Draw.ROW_HOVER : Draw.ROW);
-            Draw.round(g, bx, by, bw, 20, 10, fill, active ? 0.95f : 0.92f);
-            String clipped = Draw.clip(label, bw - 10);
-            int textColor = active ? 0x181A1F : Draw.TEXT;
-            Draw.text(g, clipped, bx + (bw - Draw.width(clipped)) / 2, by + 6, textColor, 1f);
-            region(bx, by, bw, 20, false, (a, b, btn) -> { categoryFilter = c; searchEditing = false; refreshFilter(); }, null);
+            boolean hov = hover(rx, cy, rw, 22);
+            int fill = active ? Draw.ROW_HOVER : (hov ? Draw.ROW : 0);
+            float bgA = active ? 1f : (hov ? 0.7f : 0f);
+            if (bgA > 0.01f) Draw.round(g, rx, cy, rw, 22, 11, fill, bgA);
+            if (active) Draw.round(g, rx + 4, cy + 5, 3, 12, 2, accent(), 1f);
+            Draw.text(g, Draw.clip(label, rw - 20), rx + 14, cy + 7, active ? Draw.TEXT : 0xD6D7DA, 1f);
+            region(rx, cy, rw, 22, false, (a, b, btn) -> { categoryFilter = c; searchEditing = false; refreshFilter(); }, null);
+            cy += 24;
         }
-        int rows = (cats.length + 2) / 2;
-        return cy + rows * 24 + 8;
+        Draw.round(g, rx, cy + 4, rw, 1, 0, 0xFFFFFF, 0.07f);
+        return cy + 14;
     }
 
     private void drawSidebar(GuiGraphics g, int x, int y, int w, int h, int radius) {
@@ -372,14 +367,14 @@ public class ClickGuiScreen extends Screen {
         Module m = selected;
 
         // module header
-        Draw.bold(g, Draw.clip(m.displayName(),pw-(m.toggleable?41:4)), px, py, Draw.TEXT, 1f);
-        boolean locked=m.localOnly&&!dev.nimbus.module.WorldScope.local(net.minecraft.client.Minecraft.getInstance());
-        Draw.text(g, Draw.clip(locked?"Host-only (singleplayer/LAN)":m.description, pw - 50), px, py + 13, locked?0xF2B776:Draw.SUB, 1f);
+        Draw.bold(g, Draw.clip(m.displayName(), pw - (m.toggleable ? 48 : 4)), px, py, Draw.TEXT, 1f);
+        boolean locked = m.localOnly && !dev.nimbus.module.WorldScope.local(net.minecraft.client.Minecraft.getInstance());
+        Draw.text(g, Draw.clip(locked ? "Host-only (singleplayer/LAN)" : m.description, pw - 56), px, py + 15, locked ? 0xF2B776 : Draw.SUB, 1f);
         if (m.toggleable) {
-            drawSwitch(g, m, 9, px + pw - 30, py + 3, m.isEnabled());
-            region(px + pw - 34, py - 2, 34, 22, false, (cx, cy, b) -> m.toggle(), null);
+            drawSwitch(g, m, 9, px + pw - 34, py + 2, m.isEnabled());
+            region(px + pw - 38, py - 2, 40, 24, false, (cx, cy, b) -> m.toggle(), null);
         }
-        Draw.rect(g, px, py + 29, pw, 1, Draw.OFF, 0.6f);
+        Draw.round(g, px, py + 36, pw, 1, 0, 0xFFFFFF, 0.08f);
 
         // scrolling settings
         viewTop = py + 34;
@@ -469,15 +464,15 @@ public class ClickGuiScreen extends Screen {
     }
 
     private int drawNumber(GuiGraphics g, NumberSetting s, int x, int y, int w) {
-        int h = 38;
+        int h = 44;
         rowBackground(g, s, x, y, w, h, hoverInView(x, y, w, h));
         String val = s.display();
-        Draw.text(g, Draw.clip(s.name,w-26-Draw.width(val)), x + 10, y + 7, Draw.TEXT, 1f);
-        Draw.text(g, val, x + w - 10 - Draw.width(val), y + 7, Draw.SUB, 1f);
+        Draw.text(g, Draw.clip(s.name, w - 30 - Draw.width(val)), x + 12, y + 9, Draw.TEXT, 1f);
+        Draw.text(g, val, x + w - 12 - Draw.width(val), y + 9, Draw.SUB, 1f);
 
-        int tx = x + 10;
-        int tw = w - 20;
-        int ty = y + 25;
+        int tx = x + 12;
+        int tw = w - 24;
+        int ty = y + 30;
         float frac = anim(s, 102, (float) s.fraction());
         Draw.round(g, tx, ty, tw, 4, 2, 0x5A5F69, 0.9f);
         int fillW = Math.round(tw * frac);
@@ -486,31 +481,32 @@ public class ClickGuiScreen extends Screen {
 
         region(x, y, w, h, true, (cx, cy, b) -> {
         }, (cx, cy) -> s.set(s.min + clamp01((cx - tx) / (double) tw) * (s.max - s.min)));
-        return h + 2;
+        return h + 4;
     }
 
     private int drawMode(GuiGraphics g, ModeSetting s, int x, int y, int w) {
-        int h=26;
-        boolean expanded=openMode==s;
-        rowBackground(g,s,x,y,w,h,hoverInView(x,y,w,h));
-        int bw=Math.min(w/2,Math.max(64, Draw.width(s.getMode())+20));
-        int bx=x+w-bw-6;
-        Draw.text(g,Draw.clip(s.name,w-bw-22),x+10,y+9,Draw.TEXT,1);
-        Draw.round(g,bx,y+5,bw,16,6,Draw.OFF,.9f);
-        Draw.text(g,Draw.clip(s.getMode(),bw-16),bx+5,y+9,Draw.TEXT,1);
-        Draw.text(g,expanded?"-":"+",bx+bw-10,y+9,Draw.SUB,1);
-        region(x,y,w,h,true,(a,b,btn)-> {openMode=expanded?null:s;openColor=null;},null);
-        if(expanded){
-            for(int i=0;i<s.modes.length;i++){
-                int yy=y+h+i*18;
-                Draw.round(g,bx,yy,bw,17,3,i==s.getIndex()?0x425675:Draw.ROW_HOVER,1);
-                Draw.text(g,Draw.clip(s.modes[i],bw-10),bx+5,yy+4,Draw.TEXT,1);
-                final int index=i;
-                region(bx,yy,bw,18,true,(a,b,btn)->{s.setIndex(index);openMode=null;},null);
+        int h = 32;
+        boolean expanded = openMode == s;
+        rowBackground(g, s, x, y, w, h, hoverInView(x, y, w, h));
+        int bw = Math.min(w / 2, Math.max(72, Draw.width(s.getMode()) + 26));
+        int bx = x + w - bw - 10;
+        Draw.text(g, Draw.clip(s.name, w - bw - 28), x + 12, y + 12, Draw.TEXT, 1f);
+        Draw.round(g, bx, y + 7, bw, 18, 9, expanded ? Draw.ROW_HOVER : Draw.OFF, 1f);
+        Draw.text(g, Draw.clip(s.getMode(), bw - 18), bx + 8, y + 12, Draw.TEXT, 1f);
+        Draw.text(g, expanded ? "-" : "v", bx + bw - 12, y + 12, Draw.SUB, 1f);
+        region(x, y, w, h, true, (a, b, btn) -> { openMode = expanded ? null : s; openColor = null; }, null);
+        if (expanded) {
+            for (int i = 0; i < s.modes.length; i++) {
+                int yy = y + h + 2 + i * 20;
+                boolean active = i == s.getIndex();
+                Draw.round(g, bx, yy, bw, 18, 9, active ? accent() : Draw.ROW, 1f);
+                Draw.text(g, Draw.clip(s.modes[i], bw - 12), bx + 8, yy + 5, active ? 0x181A1F : Draw.TEXT, 1f);
+                final int index = i;
+                region(bx, yy, bw, 18, true, (a, b, btn) -> { s.setIndex(index); openMode = null; }, null);
             }
-            h+=s.modes.length*18;
+            h += 2 + s.modes.length * 20;
         }
-        return h+2;
+        return h + 4;
     }
 
     private int drawWaypointControls(GuiGraphics g, Waypoints wpt,int x,int y,int w){
