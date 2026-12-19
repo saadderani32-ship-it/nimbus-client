@@ -8,6 +8,7 @@
     "You"
   ],
   "license": "MIT",
+  "icon": "assets/nimbus/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [

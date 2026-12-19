@@ -3,102 +3,105 @@ package dev.nimbus.mixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LoadingOverlay;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nimbus loading screen: purple background and "NIMBUS" branding.
- * Keeps vanilla progress bar / fade behavior.
+ * Nimbus loading screen.
+ * Draws over the loading overlay. Uses tolerant handler signatures so it still applies
+ * across minor 1.21.x mapping/signature differences.
  */
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin {
-    private static final int NIMBUS_BG_RGB = 0x2B1245; // purple
-    private static final String[] GLYPHS = {
-        "nimbus client", "loading world", "minecraft", "enchant", "magic", "nimbus"
-    };
+    private static final int BG = 0xFF2B1245;        // purple background
+    private static final int TEXT = 0xFFEEDDFF;      // light lavender
+    private static final int MUTED = 0xFFC9A6FF;     // accent
 
-    @Shadow @Final private Minecraft minecraft;
-    @Shadow private long fadeOutStart;
-    @Shadow @Final private boolean fadeIn;
+    @Unique
+    private GuiGraphics nimbus$graphics;
 
-    // Make the full-screen background purple (preserves vanilla alpha/fade).
-    @Redirect(
-        method = "render",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"),
-        require = 0
-    )
-    private void nimbus$purpleBackground(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
-        int w = this.minecraft.getWindow().getGuiScaledWidth();
-        int h = this.minecraft.getWindow().getGuiScaledHeight();
-        boolean fullScreen = x1 <= 0 && y1 <= 0 && x2 >= w && y2 >= h;
-        if (fullScreen) {
-            int a = (color >>> 24) & 0xFF;
-            color = (a << 24) | NIMBUS_BG_RGB;
-        }
-        g.fill(x1, y1, x2, y2, color);
+    // Capture the GuiGraphics argument (trailing args intentionally omitted for compatibility).
+    @Inject(method = "render", at = @At("HEAD"), require = 0)
+    private void nimbus$capture(GuiGraphics g, CallbackInfo ci) {
+        this.nimbus$graphics = g;
     }
 
-    // Draw "NIMBUS" over the logo area after vanilla render.
     @Inject(method = "render", at = @At("RETURN"), require = 0)
-    private void nimbus$drawNimbusText(GuiGraphics g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        int w = this.minecraft.getWindow().getGuiScaledWidth();
-        int h = this.minecraft.getWindow().getGuiScaledHeight();
+    private void nimbus$render(CallbackInfo ci) {
+        GuiGraphics g = this.nimbus$graphics;
+        this.nimbus$graphics = null;
+        if (g == null) return;
+        try {
+            nimbus$draw(g);
+        } catch (Throwable t) {
+            // Never break vanilla loading.
+            System.out.println("[Nimbus] Loading screen draw failed: " + t);
+        }
+    }
+
+    @Unique
+    private void nimbus$draw(GuiGraphics g) {
+        Minecraft mc = Minecraft.getInstance();
+        int w = g.guiWidth();
+        int h = g.guiHeight();
+
+        // Full purple background.
+        g.fill(0, 0, w, h, BG);
+
+        // "NIMBUS" at top.
+        String title = "NIMBUS";
+        float titleScale = 2.8F;
+        int titleW = mc.font.width(title);
+        int titleX = Math.round((w - titleW * titleScale) / 2.0F);
+        int titleY = Math.max(20, h / 7);
+        g.pose().pushMatrix();
+        g.pose().translate(titleX, titleY);
+        g.pose().scale(titleScale, titleScale);
+        g.drawString(mc.font, title, 0, 0, TEXT, false);
+        g.pose().popMatrix();
+
+        // Spinning wheel in center.
+        int cx = w / 2;
+        int cy = h / 2 + 10;
+        drawSpinner(g, cx, cy, 22, 12);
+
+        // Status text.
+        String status = "Loading into Minecraft...";
+        int statusW = mc.font.width(status);
+        int statusY = cy + 42;
+        g.drawString(mc.font, status, (w - statusW) / 2, statusY, MUTED, false);
+
+        // Small hint at bottom.
+        String sub = "Nimbus Client";
+        int subW = mc.font.width(sub);
+        g.drawString(mc.font, sub, (w - subW) / 2, h - 24, 0x99D7C2EA, false);
+    }
+
+    @Unique
+    private static void drawSpinner(GuiGraphics g, int cx, int cy, int radius, int segments) {
         long now = System.currentTimeMillis();
+        double baseAngle = (now % 900L) / 900.0 * Math.PI * 2.0;
+        int dotSize = 3;
+        for (int i = 0; i < segments; i++) {
+            double a = baseAngle - (i * (Math.PI * 2.0 / segments));
+            int x = cx + (int) Math.round(Math.cos(a) * radius) - dotSize / 2;
+            int y = cy + (int) Math.round(Math.sin(a) * radius) - dotSize / 2;
 
-        int alpha;
-        if (this.fadeOutStart > -1L) {
-            float fadeOut = (float) (now - this.fadeOutStart) / 1000.0F;
-            alpha = Mth.ceil((1.0F - Mth.clamp(fadeOut - 1.0F, 0.0F, 1.0F)) * 255.0F);
-        } else {
-            alpha = 255;
+            float t = 1.0F - (i / (float) segments);
+            int alpha = (int) Mth.clamp(45 + 210 * t, 45, 255);
+            int rgb = (i < 3) ? 0xEEDDFF : 0xFFFFFF;
+            int color = (alpha << 24) | rgb;
+
+            g.fill(x, y, x + dotSize, y + dotSize, color);
+            if (i < 4) {
+                g.fill(x - 1, y, x + dotSize + 1, y + dotSize, color);
+                g.fill(x, y - 1, x + dotSize, y + dotSize + 1, color);
+            }
         }
-        if (alpha <= 4) return;
-
-        // Cover the Mojang logo with purple.
-        int logoY = (h - 60) / 2;
-        int coverColor = (alpha << 24) | NIMBUS_BG_RGB;
-        g.fill(w / 2 - 140, logoY - 20, w / 2 + 140, logoY + 90, coverColor);
-
-        // Enchanting-table-style glyph line that cycles and rotates 90 degrees.
-        String phrase = GLYPHS[(int) ((now / 700L) % GLYPHS.length)];
-        Component glyph = Component.literal(phrase).withStyle(Style.EMPTY.withFont(Identifier.withDefaultNamespace("alt")));
-        int glyphW = this.minecraft.font.width(glyph);
-        int glyphColor = (Math.min(alpha, 180) << 24) | 0xC9A6FF;
-        int glyphY = logoY - 6;
-
-        g.pose().pushPose();
-        boolean rotated = ((now / 1400L) % 2L) == 1L;
-        if (rotated) {
-            float cx = w / 2.0F;
-            float cy = glyphY + 4.0F;
-            g.pose().translate(cx, cy, 0.0F);
-            g.pose().mulPose(new org.joml.Quaternionf().rotationZ((float) Math.toRadians(90.0F)));
-            g.pose().translate(-cx, -cy, 0.0F);
-        }
-        g.drawString(this.minecraft.font, glyph, (w - glyphW) / 2, glyphY, glyphColor, false);
-        g.pose().popPose();
-
-        // Main NIMBUS title.
-        String text = "NIMBUS";
-        float scale = 3.0F;
-        int textW = this.minecraft.font.width(text);
-        int x = Math.round((w - textW * scale) / 2.0F);
-        int y = Math.round(logoY + (60 - this.minecraft.font.lineHeight * scale) / 2.0F) + 8;
-        int textColor = (alpha << 24) | 0xEEDDFF;
-
-        g.pose().pushPose();
-        g.pose().translate(x, y, 0.0F);
-        g.pose().scale(scale, scale, 1.0F);
-        g.drawString(this.minecraft.font, text, 0, 0, textColor, false);
-        g.pose().popPose();
+        g.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xAAEEDDFF);
     }
 }
