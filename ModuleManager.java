@@ -41,6 +41,7 @@ public final class ModuleManager {
         register(new NoFog());
         register(new CustomCamera());
         register(new FastBreak());
+        register(new AnchorMacro());
         register(new ConfigManager());
         register(new InterfaceModule());
     }
