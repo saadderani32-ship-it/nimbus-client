@@ -75,6 +75,7 @@ public class ClickGuiScreen extends Screen {
     private Category categoryFilter;
     private String search="";
     private boolean searchEditing;
+    private StringSetting editingString = null;
     private KeyMapping capturingKey;
     private String keyHint = "";
     private ColorSetting openColor;
@@ -711,6 +712,12 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event){
+        if (editingString != null) {
+            if (event.isAllowedChatCharacter() && editingString.get().length() < editingString.maxLen) {
+                editingString.set(editingString.get() + event.codepointAsString());
+            }
+            return true;
+        }
         if(searchEditing){
             if(event.isAllowedChatCharacter()&&search.length()<64){
                 search+=event.codepointAsString();

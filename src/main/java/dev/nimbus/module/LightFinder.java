@@ -90,8 +90,8 @@ public final class LightFinder extends Module {
         int pcx = Mth.floor(p.x) >> 4;
         int pcz = Mth.floor(p.z) >> 4;
         int chunkR = (rBlocks >> 4) + 1;
-        int minY = Math.max(level.getMinBuildHeight(), Mth.floor(p.y) - rBlocks);
-        int maxY = Math.min(level.getMaxBuildHeight() - 1, Mth.floor(p.y) + rBlocks);
+        int minY = Math.max(level.dimensionType().minY(), Mth.floor(p.y) - rBlocks);
+        int maxY = Math.min((level.dimensionType().minY() + level.dimensionType().height()) - 1, Mth.floor(p.y) + rBlocks);
 
         List<LightHit> found = new ArrayList<>();
         boolean litAir = mode.is("Lit Air Spaces");

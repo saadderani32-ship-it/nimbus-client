@@ -117,8 +117,8 @@ public final class HoleEsp extends Module {
         int pcx = Mth.floor(p.x) >> 4;
         int pcz = Mth.floor(p.z) >> 4;
         int chunkR = (rBlocks >> 4) + 1;
-        int dimMin = level.getMinBuildHeight();
-        int dimMax = level.getMaxBuildHeight(); // exclusive
+        int dimMin = level.dimensionType().minY();
+        int dimMax = (level.dimensionType().minY() + level.dimensionType().height()); // exclusive
 
         List<Hole> found = new ArrayList<>();
         Set<Long> seenTop = new HashSet<>();

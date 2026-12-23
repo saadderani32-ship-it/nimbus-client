@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "nimbus",
   "version": "${version}",
-  "name": "Nimbus-test",
+  "name": "Nimbus_Fix_1",
   "description": "Nimbus client tools, configurable overlay, local skin rotation and finder modules.",
   "authors": [
     "You"
