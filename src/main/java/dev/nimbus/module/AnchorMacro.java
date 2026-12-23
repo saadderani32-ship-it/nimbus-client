@@ -85,11 +85,7 @@ public final class AnchorMacro extends Module {
         if (mc.player == null) return;
         if (slot < 0 || slot > 8) return;
         mc.player.getInventory().setSelectedSlot(slot);
-        try {
-            if (mc.gameMode != null) mc.gameMode.ensureHasSentCarriedItem();
-        } catch (Throwable ignored) {
-            // method name may differ; slot is still selected client-side
-        }
+        // Don't call private gameMode sync methods here; the normal use interaction/swing will follow.
     }
 
     private static ItemStack slotStack(Minecraft mc, int slot) {
