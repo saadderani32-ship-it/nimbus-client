@@ -31,6 +31,7 @@ public final class HudRenderer {
                         else if(module instanceof EquipmentHud e)bottom=e.render(g,mc,bottom);
                         else if(module instanceof Waypoints w)bottom=w.render(g,mc,bottom);
                         else if(module instanceof PlayerRadar r)bottom=r.render(g,mc,bottom);
+                        else if(module instanceof FakeStats f)bottom=f.render(g,mc,bottom);
                     }
                     if (Freecam.active(mc)) {
                         g.nextStratum();

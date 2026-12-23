@@ -17,6 +17,10 @@ public final class ModuleManager {
         register(new SpawnerFinder());
         register(new SusChunkFinder());
         register(new StashFinder());
+        register(new HoleEsp());
+        register(new LightFinder());
+        register(new RtpBaseFinder());
+        register(new FakeStats());
         register(new TargetFinder("Chest ESP","Highlights chest blocks.",TargetType.CHEST,TargetType.TRAPPED_CHEST,TargetType.ENDER_CHEST));
         register(new TargetFinder("Shulker ESP","Highlights placed shulker boxes.",TargetType.SHULKER));
         register(new TargetFinder("Block ESP","Highlights selected utility blocks.",TargetType.LEVER,TargetType.PISTON,TargetType.STICKY_PISTON,TargetType.DROPPER,TargetType.DISPENSER,TargetType.HOPPER));
@@ -41,7 +45,6 @@ public final class ModuleManager {
         register(new NoFog());
         register(new CustomCamera());
         register(new FastBreak());
-        register(new AnchorMacro());
         register(new ConfigManager());
         register(new InterfaceModule());
     }

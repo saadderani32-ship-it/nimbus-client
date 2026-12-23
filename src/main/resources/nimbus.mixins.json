@@ -12,8 +12,7 @@
     "NoFogMixin",
     "CreativeBreakMixin",
     "FreecamLookMixin",
-    "LoadingOverlayMixin",
-    "AnchorMacroMixin"
+    "LoadingOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -24,6 +24,7 @@ import dev.nimbus.setting.ColorSetting;
 import dev.nimbus.setting.ModeSetting;
 import dev.nimbus.setting.NumberSetting;
 import dev.nimbus.setting.Setting;
+import dev.nimbus.setting.StringSetting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -224,7 +225,7 @@ public class ClickGuiScreen extends Screen {
         String displayed = search.isEmpty() && !searchEditing ? "Search" : search + (searchEditing ? "|" : "");
         Draw.text(g, Draw.clip(displayed, rw - 34), rx + 12, y + 8, search.isEmpty() && !searchEditing ? Draw.SUB : Draw.TEXT, 1f);
         if (!search.isEmpty()) Draw.text(g, "x", rx + rw - 14, y + 8, Draw.SUB, 1f);
-        region(rx, y, rw - 18, sh, false, (a, b, btn) -> { if (btn == 0) { searchEditing = true; capturingKey = null; } }, null);
+        region(rx, y, rw - 18, sh, false, (a, b, btn) -> { if (btn == 0) { searchEditing = true; capturingKey = null; editingString = null; } }, null);
         region(rx + rw - 18, y, 18, sh, false, (a, b, btn) -> { search = ""; searchEditing = false; refreshFilter(); }, null);
 
         int cy = y + 34;
@@ -446,6 +447,9 @@ public class ClickGuiScreen extends Screen {
         if (s instanceof ColorSetting c) {
             return drawColor(g, c, x, y, w);
         }
+        if (s instanceof StringSetting st) {
+            return drawString(g, st, x, y, w);
+        }
         return 0;
     }
 
@@ -568,6 +572,25 @@ public class ClickGuiScreen extends Screen {
         super.onFilesDrop(paths);
     }
 
+    private int drawString(GuiGraphics g, StringSetting s, int x, int y, int w) {
+        int h = 32;
+        boolean editing = editingString == s;
+        rowBackground(g, s, x, y, w, h, hoverInView(x, y, w, h));
+        Draw.text(g, Draw.clip(s.name, w - 20), x + 12, y + 6, Draw.SUB, 0.9f);
+        int boxX = x + 10;
+        int boxY = y + 16;
+        int boxW = w - 20;
+        int boxH = 12;
+        Draw.round(g, boxX, boxY, boxW, boxH, 4, editing ? Draw.ROW_HOVER : Draw.ROW, 1f);
+        String val = s.get();
+        String shown = val + (editing && (System.currentTimeMillis() / 400) % 2 == 0 ? "|" : "");
+        Draw.text(g, Draw.clip(shown, boxW - 8), boxX + 4, boxY + 2, Draw.TEXT, 0.95f);
+        region(x, y, w, h, true, (cx, cy, b) -> {
+            if (b == 0) { editingString = s; searchEditing = false; }
+        }, null);
+        return h + 4;
+    }
+
     private int drawColor(GuiGraphics g, ColorSetting s, int x, int y, int w) {
         int baseH = 26;
         boolean isOpen = openColor == s;
@@ -638,6 +661,8 @@ public class ClickGuiScreen extends Screen {
         double my = event.y();
         int button = event.button();
         searchEditing=false;
+        StringSetting prevEditing = editingString;
+        editingString = null;
 
         for (int i = regions.size() - 1; i >= 0; i--) {
             Region r = regions.get(i);
