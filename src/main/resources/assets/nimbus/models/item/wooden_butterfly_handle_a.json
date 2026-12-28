@@ -7,12 +7,12 @@
     {
       "name": "handle_a",
       "from": [
-        7.35,
+        5.96,
         0.2,
         7.1
       ],
       "to": [
-        8.65,
+        8.17,
         5.9,
         7.6000000000000005
       ],
@@ -24,7 +24,7 @@
             14,
             14
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -33,7 +33,7 @@
             14,
             14
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -42,7 +42,7 @@
             5,
             14
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -51,7 +51,7 @@
             14,
             14
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -60,7 +60,7 @@
             14,
             4
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -69,19 +69,19 @@
             14,
             14
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "liner_a",
       "from": [
-        7.45,
+        6.13,
         0.4,
         7.6000000000000005
       ],
       "to": [
-        8.55,
+        8.0,
         5.7,
         7.7
       ],
@@ -93,7 +93,7 @@
             13,
             13
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -102,7 +102,7 @@
             13,
             13
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -111,7 +111,7 @@
             4,
             13
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -120,7 +120,7 @@
             13,
             13
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -129,7 +129,7 @@
             13,
             4
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -138,19 +138,19 @@
             13,
             13
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "cap_a",
       "from": [
-        7.25,
+        5.79,
         -0.1,
         7.05
       ],
       "to": [
-        8.75,
+        8.34,
         0.4,
         7.65
       ],
@@ -162,7 +162,7 @@
             15,
             15
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -171,7 +171,7 @@
             15,
             15
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -180,7 +180,7 @@
             3,
             15
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -189,7 +189,7 @@
             15,
             15
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -198,7 +198,7 @@
             15,
             14
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -207,19 +207,19 @@
             15,
             15
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "pivot_end_a",
       "from": [
-        7.25,
+        5.79,
         5.7,
         7.05
       ],
       "to": [
-        8.75,
+        8.34,
         6.1,
         7.65
       ],
@@ -231,7 +231,7 @@
             15,
             3
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -240,7 +240,7 @@
             15,
             3
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -249,7 +249,7 @@
             3,
             3
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -258,7 +258,7 @@
             15,
             3
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -267,7 +267,7 @@
             15,
             2
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -276,19 +276,19 @@
             15,
             3
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "pin_a",
       "from": [
-        7.1,
+        5.535,
         5.75,
         7.85
       ],
       "to": [
-        8.9,
+        8.595,
         6.05,
         8.15
       ],
@@ -300,7 +300,7 @@
             10,
             2
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -309,7 +309,7 @@
             10,
             2
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -318,7 +318,7 @@
             7,
             2
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -327,7 +327,7 @@
             10,
             2
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -336,7 +336,7 @@
             10,
             2
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -345,19 +345,19 @@
             10,
             2
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "grip1_a",
       "from": [
-        7.5,
+        6.215,
         1.2,
         7.08
       ],
       "to": [
-        8.5,
+        7.915,
         1.6,
         7.62
       ],
@@ -369,7 +369,7 @@
             12,
             11
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -378,7 +378,7 @@
             12,
             11
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -387,7 +387,7 @@
             5,
             11
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -396,7 +396,7 @@
             12,
             11
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -405,7 +405,7 @@
             12,
             11
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -414,19 +414,19 @@
             12,
             11
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "grip2_a",
       "from": [
-        7.5,
+        6.215,
         2.4,
         7.08
       ],
       "to": [
-        8.5,
+        7.915,
         2.8,
         7.62
       ],
@@ -438,7 +438,7 @@
             12,
             9
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -447,7 +447,7 @@
             12,
             9
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -456,7 +456,7 @@
             5,
             9
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -465,7 +465,7 @@
             12,
             9
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -474,7 +474,7 @@
             12,
             9
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -483,19 +483,19 @@
             12,
             9
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "grip3_a",
       "from": [
-        7.5,
+        6.215,
         3.6,
         7.08
       ],
       "to": [
-        8.5,
+        7.915,
         4,
         7.62
       ],
@@ -507,7 +507,7 @@
             12,
             7
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -516,7 +516,7 @@
             12,
             7
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -525,7 +525,7 @@
             5,
             7
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -534,7 +534,7 @@
             12,
             7
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -543,7 +543,7 @@
             12,
             7
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -552,19 +552,19 @@
             12,
             7
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "grip4_a",
       "from": [
-        7.5,
+        6.215,
         4.8,
         7.08
       ],
       "to": [
-        8.5,
+        7.915,
         5.2,
         7.62
       ],
@@ -576,7 +576,7 @@
             12,
             5
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -585,7 +585,7 @@
             12,
             5
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -594,7 +594,7 @@
             5,
             5
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -603,7 +603,7 @@
             12,
             5
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -612,7 +612,7 @@
             12,
             5
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -621,7 +621,7 @@
             12,
             5
           ],
-          "texture": "nimbus:item/wooden_handle"
+          "texture": "#handle"
         }
       }
     }

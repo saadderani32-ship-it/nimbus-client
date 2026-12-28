@@ -7,12 +7,12 @@
     {
       "name": "tang",
       "from": [
-        7.6,
+        7.32,
         5,
         7.8
       ],
       "to": [
-        8.4,
+        8.68,
         7.2,
         8.2
       ],
@@ -24,7 +24,7 @@
             10,
             16
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "south": {
           "uv": [
@@ -33,7 +33,7 @@
             10,
             16
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "east": {
           "uv": [
@@ -42,7 +42,7 @@
             9,
             16
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "west": {
           "uv": [
@@ -51,7 +51,7 @@
             9,
             16
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "up": {
           "uv": [
@@ -60,7 +60,7 @@
             10,
             8
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "down": {
           "uv": [
@@ -69,19 +69,19 @@
             10,
             8
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         }
       }
     },
     {
       "name": "blade_body",
       "from": [
-        7.75,
+        7.575,
         7.2,
         7.85
       ],
       "to": [
-        8.25,
+        8.425,
         13.8,
         8.15
       ],
@@ -93,7 +93,7 @@
             9,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "south": {
           "uv": [
@@ -102,7 +102,7 @@
             9,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "east": {
           "uv": [
@@ -111,7 +111,7 @@
             8,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "west": {
           "uv": [
@@ -120,7 +120,7 @@
             9,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "up": {
           "uv": [
@@ -129,7 +129,7 @@
             9,
             2
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "down": {
           "uv": [
@@ -138,25 +138,25 @@
             9,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         }
       }
     },
     {
       "name": "blade_tip",
       "from": [
-        7.8,
+        7.66,
         13.8,
         7.88
       ],
       "to": [
-        8.2,
+        8.34,
         15.2,
         8.12
       ],
       "rotation": {
         "origin": [
-          8,
+          8.0,
           13.8,
           8
         ],
@@ -172,7 +172,7 @@
             9,
             3
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "south": {
           "uv": [
@@ -181,7 +181,7 @@
             9,
             3
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "east": {
           "uv": [
@@ -190,7 +190,7 @@
             8,
             3
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "west": {
           "uv": [
@@ -199,7 +199,7 @@
             9,
             3
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "up": {
           "uv": [
@@ -208,7 +208,7 @@
             9,
             1
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "down": {
           "uv": [
@@ -217,19 +217,19 @@
             9,
             3
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         }
       }
     },
     {
       "name": "spine",
       "from": [
-        8.2,
+        8.34,
         7.2,
         7.86
       ],
       "to": [
-        8.45,
+        8.765,
         13.5,
         8.14
       ],
@@ -241,7 +241,7 @@
             10,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "south": {
           "uv": [
@@ -250,7 +250,7 @@
             10,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "east": {
           "uv": [
@@ -259,7 +259,7 @@
             10,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "west": {
           "uv": [
@@ -268,7 +268,7 @@
             10,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "up": {
           "uv": [
@@ -277,7 +277,7 @@
             10,
             2
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "down": {
           "uv": [
@@ -286,19 +286,19 @@
             10,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         }
       }
     },
     {
       "name": "edge",
       "from": [
-        7.45,
+        7.065,
         7.2,
         7.9
       ],
       "to": [
-        7.75,
+        7.575,
         13.2,
         8.1
       ],
@@ -310,7 +310,7 @@
             4,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "south": {
           "uv": [
@@ -319,7 +319,7 @@
             4,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "east": {
           "uv": [
@@ -328,7 +328,7 @@
             3,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "west": {
           "uv": [
@@ -337,7 +337,7 @@
             3,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "up": {
           "uv": [
@@ -346,7 +346,7 @@
             4,
             2
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "down": {
           "uv": [
@@ -355,19 +355,19 @@
             4,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         }
       }
     },
     {
       "name": "pivot",
       "from": [
-        7.45,
+        7.065,
         5.8,
         7.65
       ],
       "to": [
-        8.55,
+        8.935,
         6.6,
         8.35
       ],
@@ -379,7 +379,7 @@
             11,
             15
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "south": {
           "uv": [
@@ -388,7 +388,7 @@
             11,
             15
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "east": {
           "uv": [
@@ -397,7 +397,7 @@
             8,
             15
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "west": {
           "uv": [
@@ -406,7 +406,7 @@
             11,
             15
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "up": {
           "uv": [
@@ -415,7 +415,7 @@
             11,
             14
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         },
         "down": {
           "uv": [
@@ -424,7 +424,7 @@
             11,
             15
           ],
-          "texture": "nimbus:item/golden_blade"
+          "texture": "#blade"
         }
       }
     }

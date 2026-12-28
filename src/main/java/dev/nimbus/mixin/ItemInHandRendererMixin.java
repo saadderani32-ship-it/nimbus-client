@@ -46,7 +46,7 @@ public class ItemInHandRendererMixin {
         // Base transform similar to vanilla held item but stable for our custom animation.
         // Apply equip/swing offset (vanilla-like) so it still feels attached to hand.
         float equip = equippedProgress;
-        poseStack.translate(side * 0.56F, -0.52F + equip * -0.6F, -0.72F);
+        poseStack.translate(side * 0.48F, -0.48F + equip * -0.6F, -0.80F);
 
         // small vanilla-like swing influence (kept subtle; main motion is from animator)
         float swingSqrt = (float)Math.sqrt((double)swingProgress);
@@ -57,12 +57,12 @@ public class ItemInHandRendererMixin {
 
         // Orient into a comfortable first-person knife hold
         poseStack.translate(side * -0.05F, 0.05F, 0.0F);
-        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-75.0F));
-        poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(side * 25.0F));
-        poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side * -10.0F));
+        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-22.0F));
+        poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(side * 18.0F));
+        poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side * 29.0F));
 
         // Make model visible at a good size
-        poseStack.scale(1.0F, 1.0F, 1.0F);
+        poseStack.scale(0.85F, 0.85F, 0.85F);
 
         ButterflyKnifeRenderer.renderFirstPerson(poseStack, buffer, packedLight, stack, !rightArm);
 

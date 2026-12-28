@@ -7,12 +7,12 @@
     {
       "name": "handle_b",
       "from": [
-        7.35,
+        7.83,
         0.2,
         8
       ],
       "to": [
-        8.65,
+        10.04,
         5.9,
         8.5
       ],
@@ -24,7 +24,7 @@
             14,
             14
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -33,7 +33,7 @@
             14,
             14
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -42,7 +42,7 @@
             5,
             14
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -51,7 +51,7 @@
             14,
             14
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -60,7 +60,7 @@
             14,
             4
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -69,19 +69,19 @@
             14,
             14
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "liner_b",
       "from": [
-        7.45,
+        8.0,
         0.4,
         7.9
       ],
       "to": [
-        8.55,
+        9.87,
         5.7,
         8
       ],
@@ -93,7 +93,7 @@
             13,
             13
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -102,7 +102,7 @@
             13,
             13
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -111,7 +111,7 @@
             4,
             13
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -120,7 +120,7 @@
             13,
             13
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -129,7 +129,7 @@
             13,
             4
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -138,19 +138,19 @@
             13,
             13
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "cap_b",
       "from": [
-        7.25,
+        7.66,
         -0.1,
         7.95
       ],
       "to": [
-        8.75,
+        10.21,
         0.4,
         8.55
       ],
@@ -162,7 +162,7 @@
             15,
             15
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -171,7 +171,7 @@
             15,
             15
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -180,7 +180,7 @@
             3,
             15
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -189,7 +189,7 @@
             15,
             15
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -198,7 +198,7 @@
             15,
             14
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -207,19 +207,19 @@
             15,
             15
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "pivot_end_b",
       "from": [
-        7.25,
+        7.66,
         5.7,
         7.95
       ],
       "to": [
-        8.75,
+        10.21,
         6.1,
         8.55
       ],
@@ -231,7 +231,7 @@
             15,
             3
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -240,7 +240,7 @@
             15,
             3
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -249,7 +249,7 @@
             3,
             3
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -258,7 +258,7 @@
             15,
             3
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -267,7 +267,7 @@
             15,
             2
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -276,19 +276,19 @@
             15,
             3
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "pin_b",
       "from": [
-        7.1,
+        7.405,
         5.75,
         7.85
       ],
       "to": [
-        8.9,
+        10.465,
         6.05,
         8.15
       ],
@@ -300,7 +300,7 @@
             10,
             2
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -309,7 +309,7 @@
             10,
             2
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -318,7 +318,7 @@
             7,
             2
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -327,7 +327,7 @@
             10,
             2
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -336,7 +336,7 @@
             10,
             2
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -345,19 +345,19 @@
             10,
             2
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "grip1_b",
       "from": [
-        7.5,
+        8.085,
         1.2,
         7.98
       ],
       "to": [
-        8.5,
+        9.785,
         1.6,
         8.52
       ],
@@ -369,7 +369,7 @@
             12,
             11
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -378,7 +378,7 @@
             12,
             11
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -387,7 +387,7 @@
             5,
             11
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -396,7 +396,7 @@
             12,
             11
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -405,7 +405,7 @@
             12,
             11
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -414,19 +414,19 @@
             12,
             11
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "grip2_b",
       "from": [
-        7.5,
+        8.085,
         2.4,
         7.98
       ],
       "to": [
-        8.5,
+        9.785,
         2.8,
         8.52
       ],
@@ -438,7 +438,7 @@
             12,
             9
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -447,7 +447,7 @@
             12,
             9
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -456,7 +456,7 @@
             5,
             9
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -465,7 +465,7 @@
             12,
             9
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -474,7 +474,7 @@
             12,
             9
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -483,19 +483,19 @@
             12,
             9
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "grip3_b",
       "from": [
-        7.5,
+        8.085,
         3.6,
         7.98
       ],
       "to": [
-        8.5,
+        9.785,
         4,
         8.52
       ],
@@ -507,7 +507,7 @@
             12,
             7
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -516,7 +516,7 @@
             12,
             7
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -525,7 +525,7 @@
             5,
             7
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -534,7 +534,7 @@
             12,
             7
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -543,7 +543,7 @@
             12,
             7
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -552,19 +552,19 @@
             12,
             7
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         }
       }
     },
     {
       "name": "grip4_b",
       "from": [
-        7.5,
+        8.085,
         4.8,
         7.98
       ],
       "to": [
-        8.5,
+        9.785,
         5.2,
         8.52
       ],
@@ -576,7 +576,7 @@
             12,
             5
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "south": {
           "uv": [
@@ -585,7 +585,7 @@
             12,
             5
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "east": {
           "uv": [
@@ -594,7 +594,7 @@
             5,
             5
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "west": {
           "uv": [
@@ -603,7 +603,7 @@
             12,
             5
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "up": {
           "uv": [
@@ -612,7 +612,7 @@
             12,
             5
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         },
         "down": {
           "uv": [
@@ -621,7 +621,7 @@
             12,
             5
           ],
-          "texture": "nimbus:item/iron_handle"
+          "texture": "#handle"
         }
       }
     }

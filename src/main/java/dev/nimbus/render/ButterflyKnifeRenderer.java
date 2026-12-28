@@ -11,8 +11,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 
 public final class ButterflyKnifeRenderer {
     private ButterflyKnifeRenderer() {}
@@ -53,6 +51,7 @@ public final class ButterflyKnifeRenderer {
         poseStack.mulPose(Axis.ZP.rotationDegrees(ButterflyKnifeAnimator.knifeRotZ * (leftHand ? -1 : 1)));
 
         // Convert model units (0..16) to world-ish local space used by hand renderer (-0.5..0.5)
+        poseStack.scale(1.7f, 1.0f, 1.0f);
         poseStack.translate(-0.5f, -0.5f, -0.5f);
         float s = 1f / 16f;
         poseStack.scale(s, s, s);
@@ -110,6 +109,8 @@ public final class ButterflyKnifeRenderer {
 
     private static void drawHandle(PoseStack poseStack, SubmitNodeCollector buffer, int light, ItemStack stack, boolean a) {
         Identifier tex = handleTex(stack);
+        poseStack.pushPose();
+        poseStack.translate(a ? -0.55f : 0.55f, 0.0f, 0.0f);
         buffer.submitCustomGeometry(poseStack, RenderTypes.entityCutoutNoCull(tex), (pose, vc) -> {
             float zOff = a ? -0.45f : 0.45f;
             float z1 = 7.55f + zOff;
@@ -133,50 +134,49 @@ public final class ButterflyKnifeRenderer {
             box(vc, pose, 7.9f,0.6f,z1-0.03f, 8.1f,0.8f,z2+0.03f, light, 0.85f,0.82f,0.7f,1f);
             box(vc, pose, 7.9f,5.2f,z1-0.03f, 8.1f,5.4f,z2+0.03f, light, 0.85f,0.82f,0.7f,1f);
         });
+        poseStack.popPose();
     }
 
     // Draw a colored box in model units (0..16). Uses vertex color white-ish but texture provides material; we'll sample full texture via simple UVs.
     private static void box(com.mojang.blaze3d.vertex.VertexConsumer vc, PoseStack.Pose pose,
                             float x1,float y1,float z1,float x2,float y2,float z2,
                             int light, float r,float g,float b,float a) {
-        Matrix4f mat = pose.pose();
-        Matrix3f nmat = pose.normal();
         // map 0..16 to 0..1 UV
         float u1 = 0f, v1 = 0f, u2 = 1f, v2 = 1f;
         // down (y1)
-        quad(vc, mat, nmat, x1,y1,z2, x2,y1,z2, x2,y1,z1, x1,y1,z1, 0,-1,0, u1,v1,u2,v2, r,g,b,a, light);
+        quad(vc, pose, x1,y1,z2, x2,y1,z2, x2,y1,z1, x1,y1,z1, 0,-1,0, u1,v1,u2,v2, r,g,b,a, light);
         // up (y2)
-        quad(vc, mat, nmat, x1,y2,z1, x2,y2,z1, x2,y2,z2, x1,y2,z2, 0,1,0, u1,v1,u2,v2, r,g,b,a, light);
+        quad(vc, pose, x1,y2,z1, x2,y2,z1, x2,y2,z2, x1,y2,z2, 0,1,0, u1,v1,u2,v2, r,g,b,a, light);
         // north (z1)
-        quad(vc, mat, nmat, x2,y1,z1, x1,y1,z1, x1,y2,z1, x2,y2,z1, 0,0,-1, u1,v1,u2,v2, r,g,b,a, light);
+        quad(vc, pose, x2,y1,z1, x1,y1,z1, x1,y2,z1, x2,y2,z1, 0,0,-1, u1,v1,u2,v2, r,g,b,a, light);
         // south (z2)
-        quad(vc, mat, nmat, x1,y1,z2, x2,y1,z2, x2,y2,z2, x1,y2,z2, 0,0,1, u1,v1,u2,v2, r,g,b,a, light);
+        quad(vc, pose, x1,y1,z2, x2,y1,z2, x2,y2,z2, x1,y2,z2, 0,0,1, u1,v1,u2,v2, r,g,b,a, light);
         // west (x1)
-        quad(vc, mat, nmat, x1,y1,z1, x1,y1,z2, x1,y2,z2, x1,y2,z1, -1,0,0, u1,v1,u2,v2, r,g,b,a, light);
+        quad(vc, pose, x1,y1,z1, x1,y1,z2, x1,y2,z2, x1,y2,z1, -1,0,0, u1,v1,u2,v2, r,g,b,a, light);
         // east (x2)
-        quad(vc, mat, nmat, x2,y1,z2, x2,y1,z1, x2,y2,z1, x2,y2,z2, 1,0,0, u1,v1,u2,v2, r,g,b,a, light);
+        quad(vc, pose, x2,y1,z2, x2,y1,z1, x2,y2,z1, x2,y2,z2, 1,0,0, u1,v1,u2,v2, r,g,b,a, light);
     }
 
-    private static void quad(com.mojang.blaze3d.vertex.VertexConsumer vc, Matrix4f mat, Matrix3f nmat,
+    private static void quad(com.mojang.blaze3d.vertex.VertexConsumer vc, PoseStack.Pose pose,
                              float x1,float y1,float z1, float x2,float y2,float z2, float x3,float y3,float z3, float x4,float y4,float z4,
                              float nx,float ny,float nz,
                              float u1,float v1,float u2,float v2,
                              float r,float g,float b,float a, int light) {
         // 4 vertices
-        v(vc, mat, nmat, x1,y1,z1, u1,v2, r,g,b,a, light, nx,ny,nz);
-        v(vc, mat, nmat, x2,y2,z2, u2,v2, r,g,b,a, light, nx,ny,nz);
-        v(vc, mat, nmat, x3,y3,z3, u2,v1, r,g,b,a, light, nx,ny,nz);
-        v(vc, mat, nmat, x4,y4,z4, u1,v1, r,g,b,a, light, nx,ny,nz);
+        v(vc, pose, x1,y1,z1, u1,v2, r,g,b,a, light, nx,ny,nz);
+        v(vc, pose, x2,y2,z2, u2,v2, r,g,b,a, light, nx,ny,nz);
+        v(vc, pose, x3,y3,z3, u2,v1, r,g,b,a, light, nx,ny,nz);
+        v(vc, pose, x4,y4,z4, u1,v1, r,g,b,a, light, nx,ny,nz);
     }
 
-    private static void v(com.mojang.blaze3d.vertex.VertexConsumer vc, Matrix4f mat, Matrix3f nmat,
+    private static void v(com.mojang.blaze3d.vertex.VertexConsumer vc, PoseStack.Pose pose,
                           float x,float y,float z, float u,float vv,
                           float r,float g,float b,float a, int light, float nx,float ny,float nz) {
-        vc.addVertex(mat, x, y, z)
+        vc.addVertex(pose, x, y, z)
           .setColor(r,g,b,a)
           .setUv(u, vv)
           .setOverlay(OverlayTexture.NO_OVERLAY)
           .setLight(light)
-          .setNormal(nx, ny, nz);
+          .setNormal(pose, nx, ny, nz);
     }
 }
