@@ -1,6 +1,6 @@
 {
-  "key.category.nimbus.main": "Nimbus Client",
-  "key.nimbus.open_gui": "Open ClickGUI",
+  "key.category.nimbus.main": "Nimbus",
+  "key.nimbus.open_gui": "Open Menu",
   "key.nimbus.toggle.storage_finder": "Toggle Storage Finder",
   "key.nimbus.toggle.spawner_finder": "Toggle Spawner Finder",
   "key.nimbus.toggle.sus_chunk_finder": "Toggle Sus Chunk Finder",
@@ -28,5 +28,6 @@
   "key.nimbus.toggle.direction_indicators": "Toggle Direction Indicators",
   "key.nimbus.toggle.no_fog": "Toggle No Fog",
   "key.nimbus.toggle.custom_camera": "Toggle Custom Camera",
-  "key.nimbus.toggle.fast_break": "Toggle Fast Break"
+  "key.nimbus.toggle.fast_break": "Toggle Fast Break",
+  "key.nimbus.inspect_knife": "Inspect Butterfly Knife"
 }

@@ -1,0 +1,629 @@
+{
+  "textures": {
+    "particle": "nimbus:item/netherite_handle",
+    "handle": "nimbus:item/netherite_handle"
+  },
+  "elements": [
+    {
+      "name": "handle_b",
+      "from": [
+        7.35,
+        0.2,
+        8
+      ],
+      "to": [
+        8.65,
+        5.9,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "south": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "east": {
+          "uv": [
+            2,
+            2,
+            5,
+            14
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "west": {
+          "uv": [
+            11,
+            2,
+            14,
+            14
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "up": {
+          "uv": [
+            2,
+            2,
+            14,
+            4
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "down": {
+          "uv": [
+            2,
+            12,
+            14,
+            14
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        }
+      }
+    },
+    {
+      "name": "liner_b",
+      "from": [
+        7.45,
+        0.4,
+        7.9
+      ],
+      "to": [
+        8.55,
+        5.7,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "south": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "east": {
+          "uv": [
+            3,
+            3,
+            4,
+            13
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "west": {
+          "uv": [
+            12,
+            3,
+            13,
+            13
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "up": {
+          "uv": [
+            3,
+            3,
+            13,
+            4
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "down": {
+          "uv": [
+            3,
+            12,
+            13,
+            13
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        }
+      }
+    },
+    {
+      "name": "cap_b",
+      "from": [
+        7.25,
+        -0.1,
+        7.95
+      ],
+      "to": [
+        8.75,
+        0.4,
+        8.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            13,
+            15,
+            15
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "south": {
+          "uv": [
+            1,
+            13,
+            15,
+            15
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "east": {
+          "uv": [
+            1,
+            13,
+            3,
+            15
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "west": {
+          "uv": [
+            13,
+            13,
+            15,
+            15
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "up": {
+          "uv": [
+            1,
+            13,
+            15,
+            14
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "down": {
+          "uv": [
+            1,
+            14,
+            15,
+            15
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        }
+      }
+    },
+    {
+      "name": "pivot_end_b",
+      "from": [
+        7.25,
+        5.7,
+        7.95
+      ],
+      "to": [
+        8.75,
+        6.1,
+        8.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            15,
+            3
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            15,
+            3
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            3,
+            3
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "west": {
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            2
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "down": {
+          "uv": [
+            1,
+            2,
+            15,
+            3
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        }
+      }
+    },
+    {
+      "name": "pin_b",
+      "from": [
+        7.1,
+        5.75,
+        7.85
+      ],
+      "to": [
+        8.9,
+        6.05,
+        8.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            1,
+            10,
+            2
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "south": {
+          "uv": [
+            6,
+            1,
+            10,
+            2
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "east": {
+          "uv": [
+            6,
+            1,
+            7,
+            2
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "west": {
+          "uv": [
+            9,
+            1,
+            10,
+            2
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "up": {
+          "uv": [
+            6,
+            1,
+            10,
+            2
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "down": {
+          "uv": [
+            6,
+            1,
+            10,
+            2
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        }
+      }
+    },
+    {
+      "name": "grip1_b",
+      "from": [
+        7.5,
+        1.2,
+        7.98
+      ],
+      "to": [
+        8.5,
+        1.6,
+        8.52
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            10,
+            12,
+            11
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "south": {
+          "uv": [
+            4,
+            10,
+            12,
+            11
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "east": {
+          "uv": [
+            4,
+            10,
+            5,
+            11
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "west": {
+          "uv": [
+            11,
+            10,
+            12,
+            11
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "up": {
+          "uv": [
+            4,
+            10,
+            12,
+            11
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "down": {
+          "uv": [
+            4,
+            10,
+            12,
+            11
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        }
+      }
+    },
+    {
+      "name": "grip2_b",
+      "from": [
+        7.5,
+        2.4,
+        7.98
+      ],
+      "to": [
+        8.5,
+        2.8,
+        8.52
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            8,
+            12,
+            9
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "south": {
+          "uv": [
+            4,
+            8,
+            12,
+            9
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "east": {
+          "uv": [
+            4,
+            8,
+            5,
+            9
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "west": {
+          "uv": [
+            11,
+            8,
+            12,
+            9
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "up": {
+          "uv": [
+            4,
+            8,
+            12,
+            9
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "down": {
+          "uv": [
+            4,
+            8,
+            12,
+            9
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        }
+      }
+    },
+    {
+      "name": "grip3_b",
+      "from": [
+        7.5,
+        3.6,
+        7.98
+      ],
+      "to": [
+        8.5,
+        4,
+        8.52
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            6,
+            12,
+            7
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "south": {
+          "uv": [
+            4,
+            6,
+            12,
+            7
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "east": {
+          "uv": [
+            4,
+            6,
+            5,
+            7
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "west": {
+          "uv": [
+            11,
+            6,
+            12,
+            7
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "up": {
+          "uv": [
+            4,
+            6,
+            12,
+            7
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "down": {
+          "uv": [
+            4,
+            6,
+            12,
+            7
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        }
+      }
+    },
+    {
+      "name": "grip4_b",
+      "from": [
+        7.5,
+        4.8,
+        7.98
+      ],
+      "to": [
+        8.5,
+        5.2,
+        8.52
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            4,
+            12,
+            5
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "south": {
+          "uv": [
+            4,
+            4,
+            12,
+            5
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "east": {
+          "uv": [
+            4,
+            4,
+            5,
+            5
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "west": {
+          "uv": [
+            11,
+            4,
+            12,
+            5
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            5
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            5
+          ],
+          "texture": "nimbus:item/netherite_handle"
+        }
+      }
+    }
+  ]
+}

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "nimbus",
   "version": "${version}",
-  "name": "nimbus_should",
-  "description": "Nimbus client tools, configurable overlay, local skin rotation and finder modules.",
+  "name": "nimbus_balisong",
+  "description": "Minecraft 1.21.11 Fabric client mod (Nimbus) with CS2-inspired butterfly knife swords.",
   "authors": [
     "You"
   ],
