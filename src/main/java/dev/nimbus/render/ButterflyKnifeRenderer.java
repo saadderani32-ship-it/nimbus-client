@@ -4,8 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.nimbus.render.ButterflyKnifeAnimator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -42,7 +42,7 @@ public final class ButterflyKnifeRenderer {
      * Render a balisong in first person. poseStack is already positioned/oriented for the hand item.
      * Coordinates are in item model units where 16 units = 1 block, centered like vanilla item models.
      */
-    public static void renderFirstPerson(PoseStack poseStack, MultiBufferSource buffer, int packedLight, ItemStack stack, boolean leftHand) {
+    public static void renderFirstPerson(PoseStack poseStack, SubmitNodeCollector buffer, int packedLight, ItemStack stack, boolean leftHand) {
         poseStack.pushPose();
 
         // Base placement to match hand-held feel
@@ -88,57 +88,59 @@ public final class ButterflyKnifeRenderer {
         poseStack.popPose();
     }
 
-    private static void drawBlade(PoseStack poseStack, MultiBufferSource buffer, int light, ItemStack stack) {
+    private static void drawBlade(PoseStack poseStack, SubmitNodeCollector buffer, int light, ItemStack stack) {
         Identifier tex = bladeTex(stack);
-        var vc = buffer.getBuffer(RenderType.entityCutoutNoCull(tex));
-        // tang
-        box(vc, poseStack, 7.6f,5.0f,7.8f, 8.4f,7.2f,8.2f, light, 0.35f,0.35f,0.35f,1f);
-        // blade body
-        box(vc, poseStack, 7.75f,7.2f,7.85f, 8.25f,13.8f,8.15f, light, 0.95f,0.95f,0.95f,1f);
-        // spine
-        box(vc, poseStack, 8.2f,7.2f,7.86f, 8.45f,13.5f,8.14f, light, 0.75f,0.75f,0.78f,1f);
-        // edge bevel
-        box(vc, poseStack, 7.45f,7.2f,7.9f, 7.75f,13.2f,8.1f, light, 1.0f,1.0f,1.0f,1f);
-        // tip
-        box(vc, poseStack, 7.8f,13.8f,7.88f, 8.2f,15.2f,8.12f, light, 0.98f,0.98f,0.98f,1f);
-        // tip edge
-        box(vc, poseStack, 7.55f,13.6f,7.92f, 7.8f,14.8f,8.08f, light, 1f,1f,1f,1f);
-        // pivot ring
-        box(vc, poseStack, 7.45f,5.8f,7.65f, 8.55f,6.6f,8.35f, light, 0.7f,0.7f,0.72f,1f);
+        buffer.submitCustomGeometry(poseStack, RenderTypes.entityCutoutNoCull(tex), (pose, vc) -> {
+            // tang
+            box(vc, pose, 7.6f,5.0f,7.8f, 8.4f,7.2f,8.2f, light, 0.35f,0.35f,0.35f,1f);
+            // blade body
+            box(vc, pose, 7.75f,7.2f,7.85f, 8.25f,13.8f,8.15f, light, 0.95f,0.95f,0.95f,1f);
+            // spine
+            box(vc, pose, 8.2f,7.2f,7.86f, 8.45f,13.5f,8.14f, light, 0.75f,0.75f,0.78f,1f);
+            // edge bevel
+            box(vc, pose, 7.45f,7.2f,7.9f, 7.75f,13.2f,8.1f, light, 1.0f,1.0f,1.0f,1f);
+            // tip
+            box(vc, pose, 7.8f,13.8f,7.88f, 8.2f,15.2f,8.12f, light, 0.98f,0.98f,0.98f,1f);
+            // tip edge
+            box(vc, pose, 7.55f,13.6f,7.92f, 7.8f,14.8f,8.08f, light, 1f,1f,1f,1f);
+            // pivot ring
+            box(vc, pose, 7.45f,5.8f,7.65f, 8.55f,6.6f,8.35f, light, 0.7f,0.7f,0.72f,1f);
+        });
     }
 
-    private static void drawHandle(PoseStack poseStack, MultiBufferSource buffer, int light, ItemStack stack, boolean a) {
+    private static void drawHandle(PoseStack poseStack, SubmitNodeCollector buffer, int light, ItemStack stack, boolean a) {
         Identifier tex = handleTex(stack);
-        var vc = buffer.getBuffer(RenderType.entityCutoutNoCull(tex));
-        float zOff = a ? -0.45f : 0.45f;
-        float z1 = 7.55f + zOff;
-        float z2 = 8.05f + zOff;
-        // main handle
-        box(vc, poseStack, 7.35f,0.2f,z1, 8.65f,5.9f,z2, light, 0.9f,0.9f,0.9f,1f);
-        // inner liner
-        box(vc, poseStack, 7.45f,0.4f, a ? z2 : (z1-0.1f), 8.55f,5.7f, a ? (z2+0.1f) : z1, light, 0.6f,0.6f,0.62f,1f);
-        // end cap
-        box(vc, poseStack, 7.25f,-0.1f,z1-0.05f, 8.75f,0.4f,z2+0.05f, light, 0.75f,0.75f,0.78f,1f);
-        // pivot end
-        box(vc, poseStack, 7.25f,5.7f,z1-0.05f, 8.75f,6.1f,z2+0.05f, light, 0.75f,0.75f,0.78f,1f);
-        // latch pin
-        box(vc, poseStack, 7.1f,5.75f,7.85f, 8.9f,6.05f,8.15f, light, 0.8f,0.8f,0.82f,1f);
-        // grip slots
-        for (int i=0;i<4;i++) {
-            float gy = 1.2f + i*1.2f;
-            box(vc, poseStack, 7.5f,gy,z1-0.02f, 8.5f,gy+0.4f,z2+0.02f, light, 0.45f,0.45f,0.48f,1f);
-        }
-        // little screws/pins
-        box(vc, poseStack, 7.9f,0.6f,z1-0.03f, 8.1f,0.8f,z2+0.03f, light, 0.85f,0.82f,0.7f,1f);
-        box(vc, poseStack, 7.9f,5.2f,z1-0.03f, 8.1f,5.4f,z2+0.03f, light, 0.85f,0.82f,0.7f,1f);
+        buffer.submitCustomGeometry(poseStack, RenderTypes.entityCutoutNoCull(tex), (pose, vc) -> {
+            float zOff = a ? -0.45f : 0.45f;
+            float z1 = 7.55f + zOff;
+            float z2 = 8.05f + zOff;
+            // main handle
+            box(vc, pose, 7.35f,0.2f,z1, 8.65f,5.9f,z2, light, 0.9f,0.9f,0.9f,1f);
+            // inner liner
+            box(vc, pose, 7.45f,0.4f, a ? z2 : (z1-0.1f), 8.55f,5.7f, a ? (z2+0.1f) : z1, light, 0.6f,0.6f,0.62f,1f);
+            // end cap
+            box(vc, pose, 7.25f,-0.1f,z1-0.05f, 8.75f,0.4f,z2+0.05f, light, 0.75f,0.75f,0.78f,1f);
+            // pivot end
+            box(vc, pose, 7.25f,5.7f,z1-0.05f, 8.75f,6.1f,z2+0.05f, light, 0.75f,0.75f,0.78f,1f);
+            // latch pin
+            box(vc, pose, 7.1f,5.75f,7.85f, 8.9f,6.05f,8.15f, light, 0.8f,0.8f,0.82f,1f);
+            // grip slots
+            for (int i=0;i<4;i++) {
+                float gy = 1.2f + i*1.2f;
+                box(vc, pose, 7.5f,gy,z1-0.02f, 8.5f,gy+0.4f,z2+0.02f, light, 0.45f,0.45f,0.48f,1f);
+            }
+            // little screws/pins
+            box(vc, pose, 7.9f,0.6f,z1-0.03f, 8.1f,0.8f,z2+0.03f, light, 0.85f,0.82f,0.7f,1f);
+            box(vc, pose, 7.9f,5.2f,z1-0.03f, 8.1f,5.4f,z2+0.03f, light, 0.85f,0.82f,0.7f,1f);
+        });
     }
 
     // Draw a colored box in model units (0..16). Uses vertex color white-ish but texture provides material; we'll sample full texture via simple UVs.
-    private static void box(com.mojang.blaze3d.vertex.VertexConsumer vc, PoseStack poseStack,
+    private static void box(com.mojang.blaze3d.vertex.VertexConsumer vc, PoseStack.Pose pose,
                             float x1,float y1,float z1,float x2,float y2,float z2,
                             int light, float r,float g,float b,float a) {
-        Matrix4f mat = poseStack.last().pose();
-        Matrix3f nmat = poseStack.last().normal();
+        Matrix4f mat = pose.pose();
+        Matrix3f nmat = pose.normal();
         // map 0..16 to 0..1 UV
         float u1 = 0f, v1 = 0f, u2 = 1f, v2 = 1f;
         // down (y1)

@@ -5,7 +5,7 @@ import dev.nimbus.render.ButterflyKnifeAnimator;
 import dev.nimbus.render.ButterflyKnifeRenderer;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +26,7 @@ public class ItemInHandRendererMixin {
                                              ItemStack stack,
                                              float equippedProgress,
                                              PoseStack poseStack,
-                                             MultiBufferSource buffer,
+                                             SubmitNodeCollector buffer,
                                              int packedLight,
                                              CallbackInfo ci) {
         if (stack == null || !ButterflyKnifeRenderer.isSword(stack)) return;
